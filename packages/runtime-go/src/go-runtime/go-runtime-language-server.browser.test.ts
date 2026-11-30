@@ -23,7 +23,14 @@ const runtime = makeGoRuntime({
 })
 
 const QUOTE_TEST = 'internal/checkout/quote_test.go'
-const REFERENCES = 6
+const REFERENCES = [
+  'internal/checkout/checkout.go:10',
+  'internal/checkout/quote_test.go:19',
+  'internal/checkout/quote_test.go:25',
+  'internal/checkout/shipping_option.go:5',
+  'internal/checkout/shipping_option.go:9',
+  'internal/checkout/standard_shipping_test.go:21',
+]
 const SETTLE_TIMEOUT = 180_000
 const project = strategyGoProject()
 const source = project.files.get(projectPath(QUOTE_TEST))
@@ -44,6 +51,17 @@ const arrayOf = (value: unknown): ReadonlyArray<unknown> => {
 
 const fieldsOf = (value: unknown, field: string) =>
   arrayOf(value).flatMap((item) => (isRecord(item) && typeof item[field] === 'string' ? [item[field]] : []))
+
+const rootUriOf = (uri: string) => uri.slice(0, -QUOTE_TEST.length - 1)
+
+const referencesOf = (value: unknown, rootUri: string) =>
+  arrayOf(value)
+    .flatMap((item) =>
+      isRecord(item) && typeof item.uri === 'string' && isRecord(item.range) && isRecord(item.range.start)
+        ? [`${item.uri.slice(rootUri.length + 1)}:${String(item.range.start.line)}`]
+        : []
+    )
+    .toSorted()
 
 const settled = <E>(request: string, answer: Effect.Effect<unknown, E>, isSettled: (found: unknown) => boolean) =>
   answer.pipe(
@@ -92,6 +110,7 @@ describe('go runtime language server', () => {
   it('completes, finds the definition and the references with gopls', { timeout: SETTLE_TIMEOUT }, async () => {
     const answers = await withLanguageServer((lsp, _session, uri) =>
       Effect.all({
+        uri: Effect.succeed(uri),
         completion: settled(
           'completion',
           lsp.request('textDocument/completion', {
@@ -115,7 +134,7 @@ describe('go runtime language server', () => {
             position: after('quoteFor(t, order, checkout.Stan'),
             context: { includeDeclaration: true },
           }),
-          (found) => fieldsOf(found, 'uri').length >= REFERENCES
+          (found) => referencesOf(found, rootUriOf(uri)).join() === REFERENCES.join()
         ),
       })
     )
@@ -124,7 +143,7 @@ describe('go runtime language server', () => {
     expect(fieldsOf(answers.definition, 'uri')).toEqual([
       expect.stringMatching(/\/internal\/checkout\/shipping_option\.go$/),
     ])
-    expect(fieldsOf(answers.references, 'uri')).toHaveLength(REFERENCES)
+    expect(referencesOf(answers.references, rootUriOf(answers.uri))).toEqual(REFERENCES)
   })
 
   it('sees the files written to the session', { timeout: SETTLE_TIMEOUT }, async () => {

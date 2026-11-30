@@ -3,13 +3,14 @@ import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import { expect, test, type BrowserContext, type Page } from '@playwright/test'
-import { GOPLS_ASSET_CACHE_PREFIX } from '@typika/runtime-go'
+import { GOPLS_ASSET_CACHE_PREFIX, GoplsAssetFile } from '@typika/runtime-go'
 import { readGoplsAssetManifest } from '@typika/runtime-go/node'
 
 const STRATEGY_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..', 'templates', 'strategy', 'go')
 const GO_ASSETS = /\/runtime\/assets\/go\//
 const GOPLS_ASSETS = /\/runtime\/assets\/gopls\//
 const TIMEOUT = 60_000
+const GOPLS_CACHED_FILES = [GoplsAssetFile.GOPLS, GoplsAssetFile.STD_SOURCES, GoplsAssetFile.STD_PACKAGES]
 
 const editor = (page: Page) => page.getByRole('textbox', { name: 'Éditeur' })
 const consoleRegion = (page: Page) => page.getByRole('region', { name: 'Console' })
@@ -134,6 +135,16 @@ test.describe('Go sandbox', () => {
           .toEqual(
             expect.arrayContaining([expect.stringMatching(/^typika-go-/), `${GOPLS_ASSET_CACHE_PREFIX}${manifest.key}`])
           )
+        await expect
+          .poll(
+            () =>
+              runtimeFrame(page).evaluate(async (name) => {
+                const requests = await (await caches.open(name)).keys()
+                return requests.map((request) => new URL(request.url).pathname.split('/').pop())
+              }, `${GOPLS_ASSET_CACHE_PREFIX}${manifest.key}`),
+            { timeout: TIMEOUT }
+          )
+          .toEqual(expect.arrayContaining(GOPLS_CACHED_FILES))
 
         const downloads: Array<string> = []
         page.on('request', (request) => {
