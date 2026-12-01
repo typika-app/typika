@@ -86,6 +86,7 @@ export type LanguageServiceFiles = Readonly<Record<string, string>>
 
 export type TypeScriptProject = {
   readonly setFiles: (files: LanguageServiceFiles) => void
+  readonly addLibraries: (files: Readonly<Record<string, string>>) => void
   readonly updateFile: (path: string, content: string) => void
   readonly removeFile: (path: string) => void
   readonly diagnostics: (path: string) => ReadonlyArray<EditorDiagnostic>

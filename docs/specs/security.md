@@ -153,7 +153,7 @@ of the SPA shell, computed when the server starts — the other sources arrive w
 default-src 'self';
 script-src 'self' <TYPIKA_ASSETS_BASE_URL>;
 worker-src 'self' blob:;
-connect-src 'self' https://api.github.com <TYPIKA_REGISTRY_INDEX_URL> <TYPIKA_ASSETS_BASE_URL>;
+connect-src 'self' https://api.github.com <TYPIKA_REGISTRY_INDEX_URL> <TYPIKA_ASSETS_BASE_URL> <CDN files>;
 frame-src <TYPIKA_RUNTIME_ORIGIN>;
 img-src 'self' data: https:;
 style-src 'self' 'unsafe-inline';
@@ -178,7 +178,8 @@ base-uri 'none';
 frame-ancestors *;
 ```
 
-`<CDN ESM>` is the origin of `TYPIKA_PACKAGE_URL_TEMPLATE`; jsDelivr by default, the same as the assets.
+`<CDN files>` is the origin of `TYPIKA_PACKAGE_FILE_URL_TEMPLATE`, where the language service reads the type
+declarations of a project's dependencies. `<CDN ESM>` is the origin of `TYPIKA_PACKAGE_URL_TEMPLATE`; jsDelivr by default, the same as the assets.
 `'unsafe-eval'` also serves the `browser-js` harness, which imports the bundle through a dynamically built `import()`.
 
 `frame-ancestors *` is required because the directive checks the **whole** chain of ancestors: in an embed, the host

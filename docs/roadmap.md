@@ -848,6 +848,14 @@ its target when its turn comes (risk R11).
 | 3 | `catalogue-effect-backend` | Templates on the shop, in waves, each with a base without Effect: typed errors (`Data.TaggedError`, `catchTag`) against `throw`; services and layers against the injection of `dependency-inversion-ts`; `Schema` at the boundaries; retry, timeout and `Schedule` around the `PaymentGateway`; an `HttpApi` in hexagonal on the `naive-crud-ts` base. | The M9 completion criterion, checked by `template-check` and in E2E. |
 | 4 | `catalogue-effect-frontend` | The `browser-js` preview, which no template has needed so far, then frontend templates (cart, order status) on Effect UI if it has a stable, published home by then, on Effect Atom otherwise, which the app uses ([0006](decisions/0006-effect-atom-instead-of-redux.md)). | A frontend template renders in the preview, its tests and exercises are green, and the choice of library is recorded in an ADR. |
 
+Status (2026-12-01): slice 2 delivered. The language service worker reads, from `TYPIKA_PACKAGE_FILE_URL_TEMPLATE`
+(jsDelivr by default), the declarations of the packages a project declares in `dependencies` and imports: the entry of
+each imported subpath, through `exports`, then the files it imports. They go under `/node_modules/`, and stay in Cache
+Storage when the version is exact. For `effect/Effect` and `effect/Schema`, that is 118 files and 6 MB, downloaded in
+about 1 s; the hover then shows `Effect.Effect<number, never, never>`. Opening a project waits for them for 10 s at
+most; a missing package or file is left out, and the project still runs. The app's `connect-src` adds the origin of
+those files.
+
 ---
 
 ## After M7 (not planned)

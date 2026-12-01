@@ -5,6 +5,7 @@ import type { PublicConfig } from '../domain/public-config.domain-model.ts'
 
 type Env = Readonly<Record<string, string | undefined>>
 
+export const DEFAULT_PACKAGE_FILE_URL_TEMPLATE = 'https://cdn.jsdelivr.net/npm/{name}@{version}/{path}'
 export const DEFAULT_REGISTRY_INDEX_URL = '/registry/index.json'
 export const DEFAULT_TEMPLATE_FILE_URL_TEMPLATE = '/registry/gh/{owner}/{repo}@{ref}/{path}'
 export const DEFAULT_TEMPLATE_LISTING_URL_TEMPLATE = '/registry/listing/gh/{owner}/{repo}@{ref}.json'
@@ -60,6 +61,7 @@ export const publicConfigFromEnv = (env: Env): Effect.Effect<PublicConfig, AppCo
     if (runtimeUrl.origin === publicUrl.origin)
       return yield* new AppConfigInvalidError({ reason: 'TYPIKA_RUNTIME_ORIGIN must differ from the app origin' })
     const packageUrlTemplate = env.TYPIKA_PACKAGE_URL_TEMPLATE
+    const packageFileUrlTemplate = env.TYPIKA_PACKAGE_FILE_URL_TEMPLATE
     const registryIndexUrl = yield* parseLocation(
       'TYPIKA_REGISTRY_INDEX_URL',
       env.TYPIKA_REGISTRY_INDEX_URL,
@@ -86,6 +88,7 @@ export const publicConfigFromEnv = (env: Env): Effect.Effect<PublicConfig, AppCo
       publicUrl: publicUrl.href.replace(/\/$/, ''),
       runtimeOrigin: runtimeUrl.origin,
       ...(packageUrlTemplate === undefined || packageUrlTemplate === '' ? {} : { packageUrlTemplate }),
+      ...(isSet(packageFileUrlTemplate) ? { packageFileUrlTemplate } : {}),
       registryIndexUrl,
       templateFileUrlTemplate,
       templateListingUrlTemplate,

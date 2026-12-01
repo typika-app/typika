@@ -51,6 +51,14 @@ describe('publicConfigFromEnv', () => {
     expect(config.packageUrlTemplate).toBe('https://esm.sh/{name}@{version}{path}')
   })
 
+  it('exposes the package file URL template when set', () => {
+    const config = Effect.runSync(
+      publicConfigFromEnv({ ...ENV, TYPIKA_PACKAGE_FILE_URL_TEMPLATE: 'https://unpkg.com/{name}@{version}/{path}' })
+    )
+
+    expect(config.packageFileUrlTemplate).toBe('https://unpkg.com/{name}@{version}/{path}')
+  })
+
   it('keeps only the origin of the runtime URL', () => {
     const config = Effect.runSync(publicConfigFromEnv({ ...ENV, TYPIKA_RUNTIME_ORIGIN: 'https://run.example.net/' }))
 

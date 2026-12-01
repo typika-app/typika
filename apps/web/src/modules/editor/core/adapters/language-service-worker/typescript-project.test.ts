@@ -362,3 +362,51 @@ describe('makeTypeScriptProject', () => {
     expect(makeProject().rename('src/main.ts', MAIN.indexOf('console'), 'terminal')).toBeUndefined()
   })
 })
+
+const PACKAGE_TYPES: Readonly<Record<string, string>> = {
+  '/node_modules/answer/package.json': JSON.stringify({
+    name: 'answer',
+    type: 'module',
+    exports: { './*': './dist/*.js' },
+  }),
+  '/node_modules/answer/dist/Answer.d.ts':
+    "import type { Wrapped } from './Wrapped.ts'\nexport declare const answer: Wrapped<42>\nexport declare const ask: () => Wrapped<number>\n",
+  '/node_modules/answer/dist/Wrapped.d.ts': 'export interface Wrapped<A> {\n  readonly value: A\n}\n',
+}
+
+const USE_ANSWER = "import * as Answer from 'answer/Answer'\n\nexport const value = Answer.answer.value\n"
+
+const projectUsingAnswer = () => makeProject({ ...FILES, 'src/use.ts': USE_ANSWER })
+
+describe('makeTypeScriptProject with package types', () => {
+  it('reports the package as missing until its types are added', () => {
+    const project = projectUsingAnswer()
+
+    expect(project.diagnostics('src/use.ts').map((diagnostic) => diagnostic.message)).toEqual([
+      expect.stringContaining("Cannot find module 'answer/Answer'"),
+    ])
+
+    project.addLibraries(PACKAGE_TYPES)
+
+    expect(project.diagnostics('src/use.ts')).toEqual([])
+  })
+
+  it('completes the exports of a package', () => {
+    const project = projectUsingAnswer()
+    project.addLibraries(PACKAGE_TYPES)
+    const position = USE_ANSWER.indexOf('Answer.answer') + 'Answer.'.length
+
+    const labels = project.completions('src/use.ts', position)?.items.map((item) => item.label)
+
+    expect(labels).toEqual(expect.arrayContaining(['answer', 'ask']))
+  })
+
+  it('shows the type of a package export on hover', () => {
+    const project = projectUsingAnswer()
+    project.addLibraries(PACKAGE_TYPES)
+
+    const info = project.quickInfo('src/use.ts', USE_ANSWER.indexOf('answer.value'))
+
+    expect(info?.signature).toBe('const answer: Wrapped<42>')
+  })
+})

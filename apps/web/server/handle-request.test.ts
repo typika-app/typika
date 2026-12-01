@@ -162,9 +162,9 @@ describe('makeRequestHandler on the app origin', () => {
     expect((await get(`${APP}/registry/artifacts/kotlin/4567.json`)).status).toBe(404)
   })
 
-  it('lets the app reach a registry served from another origin', async () => {
+  it('lets the app reach a registry served from another origin, and the package files', async () => {
     expect((await get(`${APP}/`)).headers.get('content-security-policy')).toContain(
-      "connect-src 'self' https://cdn.example.com https://api.github.com;"
+      "connect-src 'self' https://cdn.example.com https://api.github.com https://cdn.jsdelivr.net;"
     )
   })
 
@@ -244,7 +244,9 @@ describe('makeRequestHandler for GitHub', () => {
   it('lets the app reach the API of the configured GitHub', async () => {
     const response = await handleWithGitHub(new Request(`${APP}/g/abc123`))
 
-    expect(response.headers.get('content-security-policy')).toContain("connect-src 'self' https://github.example.com;")
+    expect(response.headers.get('content-security-policy')).toContain(
+      "connect-src 'self' https://github.example.com https://cdn.jsdelivr.net;"
+    )
     expect(response.headers.get('cross-origin-opener-policy')).toBe('same-origin')
   })
 

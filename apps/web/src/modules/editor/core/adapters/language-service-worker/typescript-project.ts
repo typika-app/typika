@@ -128,11 +128,12 @@ export const makeTypeScriptProject = ({
 }): TypeScriptProject => {
   let environment: VirtualTypeScriptEnvironment
   let current: Record<string, string> = {}
+  let added: Readonly<Record<string, string>> = {}
   let lastEntries = new Map<string, ts.CompletionEntry>()
 
   const build = (next: LanguageServiceFiles) => {
     current = { ...next }
-    const fsMap = new Map(Object.entries(libraries))
+    const fsMap = new Map(Object.entries({ ...libraries, ...added }))
     for (const [path, content] of Object.entries(current)) fsMap.set(absolute(path), content)
     const roots = Object.keys(current).filter(isAnalyzedPath).map(absolute)
     environment = createVirtualTypeScriptEnvironment(
@@ -210,6 +211,11 @@ export const makeTypeScriptProject = ({
 
   return {
     setFiles: build,
+
+    addLibraries: (declarations) => {
+      added = { ...added, ...declarations }
+      build(current)
+    },
 
     updateFile,
 

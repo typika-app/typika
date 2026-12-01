@@ -179,7 +179,9 @@ to the `RuntimeFs`. An atom never receives a keystroke.
 **Language service**: `languageServiceAtom` starts, per template, a worker on the app origin that holds a TypeScript 6
 project in memory (`@typescript/vfs`), with the files of the open project, `lib.es2022`, the runtime globals
 and the `vitest` declarations emitted from `@typika/test-runner` (virtual module of the
-`vite/typescript-libraries.ts` plugin). The editor receives the session as a prop and enables its extensions
+`vite/typescript-libraries.ts` plugin). It adds the declarations of the packages the project imports and declares
+in `dependencies`, read from `TYPIKA_PACKAGE_FILE_URL_TEMPLATE` under `/node_modules/` and kept in Cache Storage when
+their version is exact. The editor receives the session as a prop and enables its extensions
 (completion with auto-import, diagnostics, hover, signatures) through a `Compartment` as soon as it is ready: it is
 usable before that. Each change is pushed to the worker by the extension, not by an atom. The files of `exercises/`
 stay out of the analyzed project. The worker is stopped with the atom's scope, hence on reset.

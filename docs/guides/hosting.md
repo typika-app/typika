@@ -34,6 +34,7 @@ public values to the client through `/config.json`.
 | `TYPIKA_TEMPLATE_LISTING_URL_TEMPLATE` | no | yes | `https://data.jsdelivr.com/v1/packages/gh/{owner}/{repo}@{ref}?structure=flat` | List of the files of a repository at a commit, in jsDelivr's format; default: the app's mirror |
 | `TYPIKA_ASSETS_BASE_URL` | no | yes | `https://cdn.jsdelivr.net/npm/@typika/runtime-assets@1.0.0/` | Base of the runtime assets. Not read yet: the image serves its own assets ([0027](../decisions/0027-go-assets-delivery.md)) |
 | `TYPIKA_PACKAGE_URL_TEMPLATE` | no | yes | `https://esm.sh/{name}@{version}{path}` | ESM CDN for the npm dependencies of `browser-js` templates; default: jsDelivr ([runtimes](../specs/runtimes.md) §6.1) |
+| `TYPIKA_PACKAGE_FILE_URL_TEMPLATE` | no | yes | `https://unpkg.com/{name}@{version}/{path}` | Raw files of npm packages, from which the editor reads the type declarations of a project's dependencies; default: jsDelivr |
 | `TYPIKA_EMBED_ENABLED` | no | yes | `true` | Enables `/embed/*` |
 | `KOTLIN_COMPILER_URL` | no | no | `http://kotlin-compiler:8080` | Internal address of the compilation service, which the app relays under `/api/kotlin` ([0029](../decisions/0029-kotlin-relay-rate-limit.md)); absent ⇒ Kotlin disabled |
 | `TYPIKA_KOTLIN_RATE_PER_MINUTE` | no | no | `20` | Compilations per minute and per IP; beyond that, `429` |
