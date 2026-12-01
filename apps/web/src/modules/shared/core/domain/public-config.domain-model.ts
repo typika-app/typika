@@ -4,6 +4,7 @@ export const PublicConfigSchema = Schema.Struct({
   publicUrl: Schema.String,
   runtimeOrigin: Schema.String,
   packageUrlTemplate: Schema.optionalKey(Schema.String),
+  packageFileUrlTemplate: Schema.optionalKey(Schema.String),
   registryIndexUrl: Schema.String,
   templateFileUrlTemplate: Schema.String,
   templateListingUrlTemplate: Schema.String,

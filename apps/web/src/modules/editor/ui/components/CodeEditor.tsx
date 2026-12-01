@@ -19,6 +19,7 @@ import { useTranslation } from 'react-i18next'
 
 import { isCompletedLanguage } from '../../core/domain/code-completion.domain-model.ts'
 import {
+  isConfigurationPath,
   isServedPath,
   type FileRename,
   type ReferenceSearch,
@@ -34,7 +35,7 @@ import { languageSupportOf } from './language-support.ts'
 import type { NavigationHandlers } from './navigation.ts'
 import { isCompletionPending, pendingCompletion } from './pending-completion.ts'
 import { scrollToTourHighlight, setTourHighlight, tourHighlight, type LineRange } from './tour-highlight.ts'
-import { typescriptExtensions } from './typescript-extensions.ts'
+import { fileSync, typescriptExtensions } from './typescript-extensions.ts'
 
 export type CodeEditorProps = {
   readonly documentKey: string
@@ -64,7 +65,8 @@ const languageServiceExtensions = (
   if (readOnly) return []
   const language = languageOf(path)
   if (session !== undefined && isServedPath(path)) return typescriptExtensions(session, path, handlers)
-  return isCompletedLanguage(language) ? basicCompletions(language, path, projectFilesOf) : []
+  const completions = isCompletedLanguage(language) ? basicCompletions(language, path, projectFilesOf) : []
+  return session !== undefined && isConfigurationPath(path) ? [fileSync(session, path), completions] : completions
 }
 
 const localeExtensions = (label: string, phrases: Readonly<Record<string, string>>): Extension => [

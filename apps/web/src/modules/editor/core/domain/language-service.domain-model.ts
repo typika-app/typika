@@ -86,6 +86,7 @@ export type LanguageServiceFiles = Readonly<Record<string, string>>
 
 export type TypeScriptProject = {
   readonly setFiles: (files: LanguageServiceFiles) => void
+  readonly addLibraries: (files: Readonly<Record<string, string>>) => void
   readonly updateFile: (path: string, content: string) => void
   readonly removeFile: (path: string) => void
   readonly diagnostics: (path: string) => ReadonlyArray<EditorDiagnostic>
@@ -117,5 +118,7 @@ export const isGoSourcePath = (path: string) => path.endsWith('.go')
 
 export const isServedPath = (path: string) =>
   isAnalyzedPath(path) || (isGoSourcePath(path) && !path.startsWith(EXERCISES))
+
+export const isConfigurationPath = (path: string) => CONFIGURATION.test(path) && !path.startsWith(EXERCISES)
 
 export const isLanguageServiceInput = (path: string) => ANALYZED.test(path) || CONFIGURATION.test(path)

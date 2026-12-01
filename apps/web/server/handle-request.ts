@@ -9,6 +9,7 @@ import { GITHUB_TOKEN_PATH } from '../src/modules/github/core/domain/github-oaut
 import type { PublicConfig } from '../src/modules/shared/core/domain/public-config.domain-model.ts'
 import {
   DEFAULT_GITHUB_API_URL,
+  DEFAULT_PACKAGE_FILE_URL_TEMPLATE,
   KOTLIN_COMPILER_PATH,
 } from '../src/modules/shared/core/public-config/public-config-from-env.ts'
 import type { GitHubTokenExchange } from './github-token.ts'
@@ -122,6 +123,7 @@ export const makeRequestHandler = async ({
     config.templateFileUrlTemplate,
     config.templateListingUrlTemplate,
     config.github?.apiUrl ?? DEFAULT_GITHUB_API_URL,
+    config.packageFileUrlTemplate ?? DEFAULT_PACKAGE_FILE_URL_TEMPLATE,
   ].flatMap(originOf)
   const policyOf = (html: string, frameAncestors?: ReadonlyArray<string>) =>
     appContentSecurityPolicy({

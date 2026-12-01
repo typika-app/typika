@@ -31,6 +31,7 @@ export default defineConfig({
         '**/play-template-go-language-service.test.e2e.ts',
         '**/play-template-kotlin.test.e2e.ts',
         '**/play-template-packages.test.e2e.ts',
+        '**/play-template-package-types.test.e2e.ts',
       ],
     },
   ],

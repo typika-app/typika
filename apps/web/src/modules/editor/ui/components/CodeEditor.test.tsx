@@ -106,6 +106,27 @@ describe('CodeEditor', () => {
     await waitFor(() => expect(updates).toContainEqual(['main.go', 'package main']))
   })
 
+  it('hands the package.json of the project to the language service', async () => {
+    const updates: Array<readonly [string, string]> = []
+    const content = '{ "dependencies": { "effect": "4.1.7" } }'
+
+    render(
+      <CodeEditor
+        documentKey="package"
+        path="package.json"
+        content={content}
+        readOnly={false}
+        highlight={undefined}
+        diagnostics={[]}
+        label="Editor"
+        languageService={recordingSession(updates)}
+        onChange={() => undefined}
+      />
+    )
+
+    await waitFor(() => expect(updates).toContainEqual(['package.json', content]))
+  })
+
   it('marks the diagnostics the language service publishes after the last edit', async () => {
     const watchers = new Set<(path: string) => void>()
     let found: ReadonlyArray<EditorDiagnostic> = []

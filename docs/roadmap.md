@@ -855,6 +855,15 @@ Node loads through module hooks, so the sandbox and the check run the same code.
 self-contained bundle (89 KB for `effect/Effect`, 311 KB for `effect/Schema`); mixing them works, and templates import
 subpaths rather than the 899 KB root. An E2E runs a test that imports `effect` in the sandbox, in Chromium and WebKit.
 
+Status (2026-12-01): slice 2 delivered. The language service worker reads, from `TYPIKA_PACKAGE_FILE_URL_TEMPLATE`
+(jsDelivr by default), the declarations of the packages a project declares in `dependencies` and imports: the entry of
+each imported subpath, through `exports`, then the files it imports. They go under `/node_modules/`, and stay in Cache
+Storage when the version is exact. For `effect/Effect` and `effect/Schema`, that is 118 files and 6 MB, downloaded in
+about 1 s; the hover then shows `Effect.Effect<number, never, never>`. Opening a project waits for them for 10 s at
+most; a missing package or file is left out, and the project still runs. The editor now hands edits of `package.json`
+and `tsconfig.json` to the worker: it only synced source files, so a new dependency went unseen. The app's
+`connect-src` adds the origin of those files.
+
 ---
 
 ## After M7 (not planned)
