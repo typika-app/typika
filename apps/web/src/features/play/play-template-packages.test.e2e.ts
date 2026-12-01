@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { editor, openStrategy } from '../../e2e/fixtures/strategy-ts.fixture.ts'
+import { editor } from '../../e2e/fixtures/strategy-ts.fixture.ts'
 
 const tree = (page: Page) => page.getByRole('tree', { name: 'Fichiers' })
 
@@ -16,7 +16,8 @@ test('runs tests that import effect from the package CDN', async ({ page }) => {
   page.on('console', (message) => {
     if (/Content Security Policy|Cross-Origin|Embedder/i.test(message.text())) violations.push(message.text())
   })
-  await openStrategy(page)
+  await page.goto('/play/strategy-ts')
+  await expect(tree(page)).toBeVisible()
 
   await replaceFile(
     page,
