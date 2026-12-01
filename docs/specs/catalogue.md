@@ -379,3 +379,84 @@ wave 3.
   first `beginner` template.
 - **Principles** beyond SOLID (Law of Demeter, Tell Don't Ask, DRY vs coupling): after wave 3.
 - **Architecture** (saga, combined CQRS + event sourcing, modular monolith): after GoF waves 2 and 3.
+
+## 9. Effect
+
+Templates that teach [Effect](https://effect.website) on the common thread
+([0037](../decisions/0037-npm-dependencies-in-the-catalogue.md)), TypeScript only. Each one has its own base, written
+in plain TypeScript, so the diff shows what Effect changes; the hexagonal one reuses `naive-crud-ts`. They import
+`effect` by subpath, at the version pinned in `package.json`, and declare `library = ["effect"]`. Effect has no Go or
+Kotlin equivalent: these templates have no variants.
+
+| # | Template | Main topic | Level | Base | Wave |
+|---|---|---|---|---|---|
+| 1 | `effect-typed-errors-ts` | `fundamental/typed-errors` | intermediate | `effect-typed-errors-base-ts` | a |
+| 2 | `effect-dependency-inversion-ts` | `principle/dependency-inversion` | intermediate | `effect-dependency-inversion-base-ts` | a |
+| 3 | `effect-parse-dont-validate-ts` | `fundamental/parse-dont-validate` | intermediate | `effect-parse-dont-validate-base-ts` | b |
+| 4 | `effect-retry-ts` | `fundamental/retry` | intermediate | `effect-retry-base-ts` | b |
+| 5 | `effect-hexagonal-ts` | `architecture/hexagonal` | advanced | `naive-crud-ts` | c |
+
+The topics `fundamental/typed-errors`, `fundamental/parse-dont-validate` and `fundamental/retry` enter the vocabulary
+with their wave.
+
+### 9.1 Typed errors — `fundamental/typed-errors`
+
+- **Problem**: `placeOrder` throws when a product is out of stock or the card is declined. Its signature says
+  `OrderId`; the caller learns the failures by reading the code, and a new one compiles without anyone handling it.
+- **Template**: one `Data.TaggedError` per failure (`OutOfStock`, `PaymentDeclined`); `placeOrder` returns
+  `Effect<OrderId, OutOfStock | PaymentDeclined>`; the checkout handler turns each one into a response with
+  `Effect.catchTags`, and the compiler sees what is left.
+- **Tour**: `overview` · `hidden-failures` · `tagged-errors` · `error-channel` · `catch-tag` · `trade-offs`.
+- **Exercises**: `refactor` `refuse-unshippable-address` (from base): refuse an order shipped to a country the shop
+  does not serve, with its own message. In the base, nothing tells the handler about the new `throw`; here, the error
+  channel grows and the handler no longer compiles until it answers it.
+- **Links**: `effect-parse-dont-validate-ts` (decoding errors are typed errors too), the state machine (an invalid
+  transition as a typed error).
+
+### 9.2 Services and layers — `principle/dependency-inversion`
+
+- **Problem**: the base is the code of `dependency-inversion-ts`: `CheckoutService` receives its `OrderRepository` and
+  `Notifier` through its constructor. Every test builds the whole service, even for a method that uses one of them,
+  and `openShop` wires by hand the dependencies of the dependencies.
+- **Template**: `OrderRepository` and `Notifier` are `Context.Service` keys; `placeOrder` is
+  `Effect<OrderId, never, OrderRepository | Notifier>`; the implementations are `Layer`s; `openShop` provides them
+  once. Removing a layer is a type error before Run.
+- **Tour**: `overview` · `requirements` · `services` · `layers` · `provide` · `trade-offs`.
+- **Exercises**: `refactor` `add-audit-log` (from base): every placed order writes to an `AuditLog`, stamped by the
+  shop's clock, that the tests can read. In the base, the constructor, its dependency type and the wiring of the clock
+  into the log change; here, the requirement appears in the type of `placeOrder`, and a layer that needs the clock
+  satisfies it.
+- **Links**: `dependency-inversion-ts` (the same principle without Effect), `effect-hexagonal-ts`.
+
+### 9.3 Parse, don't validate — `fundamental/parse-dont-validate`
+
+- **Problem**: the order request arrives as JSON; the base checks it field by field with `typeof`, then casts it to
+  `Order`. The checks and the type drift apart, and the error says which check failed, not where.
+- **Template**: a `Schema.Struct` for the request, decoded at the boundary into an `Order` with its `Money` in cents;
+  the type comes from the schema; a `SchemaError` becomes a 400 response that names the path of each problem.
+- **Tour**: `overview` · `hand-checks` · `schema` · `decode` · `derived-type` · `trade-offs`.
+- **Exercises**: `refactor` `accept-shipping-option` (from base): the request carries a `shipping` field, one of the
+  three `ShippingOption`s. In the base, the type, the check and its message change apart; here, one line of schema.
+- **Links**: `effect-typed-errors-ts`, Adapter (the boundary that translates foreign data).
+
+### 9.4 Retry and timeout — `fundamental/retry`
+
+- **Problem**: the `PaymentGateway` is sometimes unavailable. The base retries in a hand-written loop with a sleep and
+  races a timer against the call; the policy is tangled with the call, and testing it waits for real time.
+- **Template**: `charge` is an `Effect`; `Effect.retry` with a `Schedule` (exponential, at most three times) and
+  `Effect.timeout` around it; the tests advance a `TestClock` instead of waiting.
+- **Tour**: `overview` · `hand-retry` · `schedule` · `timeout` · `test-clock` · `trade-offs`.
+- **Exercises**: `refactor` `retry-only-transient` (from base): retry when the gateway is unavailable, never when the
+  card is declined. In the base, the loop learns to read errors; here, the retry gets a `while`.
+- **Links**: `effect-typed-errors-ts` (the retry chooses by error tag), the outbox (retry across restarts).
+
+### 9.5 Hexagonal with Effect — `architecture/hexagonal`
+
+- **Problem**: that of `hexagonal-ts`, on the same `naive-crud-ts` base.
+- **Template**: pure `Order` domain; driven ports as services (`OrderRepository`, `PaymentGateway`, `Notifier`);
+  adapters as layers; the driving adapter is an `HttpApi` whose endpoints declare their schemas and errors; wiring in
+  `openShop`.
+- **Tour**: `overview` · `domain` · `ports` · `adapters` · `wiring` · `trade-offs`, the ids of `hexagonal-ts`.
+- **Exercises**: `refactor` `add-csv-import` (from base), as in `hexagonal-ts`.
+- **Links**: `hexagonal-ts`, `effect-dependency-inversion-ts`. The `trade-offs` step says that `HttpApi` is marked
+  unstable in `effect@4.1.7`.
