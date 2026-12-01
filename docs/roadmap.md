@@ -16,15 +16,17 @@ the next one. The order below is the current plan, not a commitment.
 | **M6** | Kotlin | Kotlin variants through the compilation service. |
 | **M7** | Publication | The repositories, the instance and the `typika` package are public. |
 | **M8** | Go language service | Completion, hover, go to definition and references in Go files. |
+| **M9** | Effect | Templates that teach Effect, backend then frontend, with its types in the editor. |
 
 ```
 M0 ──► M1 ──► M2 ──► M3 ──┬──► M4 ──┬──► M6 ──┬──► M7
                           │         └──► M8   │
-                          └──► M5 ────────────┘
+                          ├──► M5 ────────────┘
+                          └──► M9
 ```
 
 M4 and M5 are independent; M6 depends on M4 (comparison mode). M7 publishes what the others delivered. M8 only needs
-the `go` runtime of M4 and does not wait for M7.
+the `go` runtime of M4 and does not wait for M7. M9 only needs the `browser-js` runtime and the registry.
 
 ---
 
@@ -814,6 +816,40 @@ is open.
 
 ---
 
+## M9 — Effect
+
+**Goal**: templates that teach [Effect](https://effect.website) on the common thread of the shop, backend first, then
+frontend. Each one starts from a base written without Effect, so the diff shows what Effect changes.
+
+Deliverables:
+
+- An ADR that lets a template of the official catalogue depend on pinned npm packages, which the
+  [authoring guide](guides/template-authoring.md) forbids today, and that names this family of templates. The
+  `library` facet and the `backend` / `frontend` use cases already exist in the [manifest](specs/manifest.md).
+- The editor's TypeScript service knows the types of the packages a project declares. Without them, the error and
+  requirement channels of an `Effect` are invisible on hover, and that is what the templates teach.
+- Backend templates, then frontend templates, each with its base, its tour and a `refactor` exercise.
+
+Done when: on a backend Effect template, in Chromium and WebKit, hovering a call shows its `Effect<A, E, R>` type,
+removing a `Layer` shows the missing service as an error before Run, and `template-check` validates its exercises.
+
+Out of scope: Go and Kotlin, which have no Effect; a `node` runtime ([0017](decisions/0017-node-runtime.md)): the
+HTTP API runs as a web handler called by the tests, like the simulated handler of `naive-crud-ts`.
+
+### Breakdown
+
+One slice = one `m9/<slice>` branch and one PR. Slices 1 and 2 are independent. Slice 3 needs both. Slice 4 decides
+its target when its turn comes (risk R11).
+
+| # | Slice | Content | Done when |
+|---|---|---|---|
+| 1 | `npm-dependencies` | The ADR: pinned exact versions, lockfile, which packages are allowed, template names and topics. `template-check` resolves the dependencies of a `package.json` and runs the exercises with them, as the sandbox does. A browser test runs `effect` from the package CDN under the runtime frame's CSP and COEP. | A test template that imports `effect` passes `template-check`, and runs and tests in Chromium and WebKit. |
+| 2 | `package-types` | The TypeScript worker loads the `.d.ts` files of the dependencies a project declares, from the package CDN at the pinned version, and keeps them in Cache Storage. A missing type fails quietly: the project still runs. | On a project that imports `effect`, completion after `Effect.` lists its functions and a hover shows `Effect<A, E, R>`; a reload does not download the types again. |
+| 3 | `catalogue-effect-backend` | Templates on the shop, in waves, each with a base without Effect: typed errors (`Data.TaggedError`, `catchTag`) against `throw`; services and layers against the injection of `dependency-inversion-ts`; `Schema` at the boundaries; retry, timeout and `Schedule` around the `PaymentGateway`; an `HttpApi` in hexagonal on the `naive-crud-ts` base. | The M9 completion criterion, checked by `template-check` and in E2E. |
+| 4 | `catalogue-effect-frontend` | The `browser-js` preview, which no template has needed so far, then frontend templates (cart, order status) on Effect UI if it has a stable, published home by then, on Effect Atom otherwise, which the app uses ([0006](decisions/0006-effect-atom-instead-of-redux.md)). | A frontend template renders in the preview, its tests and exercises are green, and the choice of library is recorded in an ADR. |
+
+---
+
 ## After M7 (not planned)
 
 Ideas, to prioritize when the time comes:
@@ -840,3 +876,4 @@ Ideas, to prioritize when the time comes:
 | R8 | Kotlin compilation service | Cleared: in-house service, JS target ([0019](decisions/0019-kotlin-runtime.md)); WebKit checked, Firefox out of scope |
 | R9 | Compilation service abuse | Cleared: limits, isolation and rate limiting by IP ([0028](decisions/0028-kotlin-compilation-workers.md), [0029](decisions/0029-kotlin-relay-rate-limit.md)), load test in M6 |
 | R10 | gopls in the browser | Cleared: gopls in WASM ([0036](decisions/0036-go-language-service.md)); WebKit needs deferred file callbacks |
+| R11 | Effect UI is a preview, not on npm, its repository archived on 2026-12-01 | Slice 4 of M9 chooses between Effect UI and Effect Atom when its turn comes |
