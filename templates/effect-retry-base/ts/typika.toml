@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-retry-base-ts"
+title = "Retry base: a payment loop with sleeps and timers"
+summary = "A checkout that retries its payment provider in a hand-written loop with a sleep and a timer, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["functional"]
+topic = ["fundamental/retry"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]

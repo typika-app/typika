@@ -1,0 +1,48 @@
+schema = 1
+name = "effect-retry-ts"
+title = "Retry and timeout with Effect: charging a card"
+summary = "Retry an unreliable payment provider with a Schedule and a timeout, and test the delays without waiting."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["retry", "timeout", "backoff", "sleep"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional"]
+topic = ["fundamental/retry"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-hand-retry.md",
+  "tour/03-schedule.md",
+  "tour/04-timeout.md",
+  "tour/05-test-clock.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-retry-base/ts"
+focus = ["src/checkout/**", "src/payment/**"]
+
+[[exercises]]
+name = "retry-only-transient"
+kind = "refactor"
+title = "Retry only what can pass next time"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/transient-only.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
