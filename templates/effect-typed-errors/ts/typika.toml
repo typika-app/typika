@@ -1,0 +1,56 @@
+schema = 1
+name = "effect-typed-errors-ts"
+title = "Typed errors with Effect: placing an order"
+summary = "Put the ways an order can fail in its type, and let the compiler check that each one gets an answer."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["exception", "throw", "catch", "errors"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional"]
+topic = ["fundamental/typed-errors"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-hidden-failures.md",
+  "tour/03-tagged-errors.md",
+  "tour/04-error-channel.md",
+  "tour/05-catch-tag.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-typed-errors-base/ts"
+focus = ["src/checkout/**", "src/catalogue/**", "src/payment/**"]
+
+[[exercises]]
+name = "refuse-unshippable-address"
+kind = "refactor"
+title = "Refuse an address the shop does not ship to"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/unshippable-address.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
+
+[[exercises]]
+name = "answer-declined-payment"
+kind = "fix"
+title = "Answer a declined card"
+from = "self"
+failing = ["tests/declined-payment.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
