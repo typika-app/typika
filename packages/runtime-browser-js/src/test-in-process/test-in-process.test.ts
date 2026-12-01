@@ -4,6 +4,19 @@ import { describe, expect, it } from 'vitest'
 import { projectFixture } from '../__tests__/project.factory.ts'
 import { testInProcess } from './test-in-process.ts'
 
+const PACKAGE_URL_TEMPLATE = 'https://cdn.test/npm/{name}@{version}{path}/+esm'
+
+const CDN: Readonly<Record<string, string>> = {
+  'https://cdn.test/npm/answer@1.0.0/+esm': 'import{base as b}from"/npm/base@1.0.0/+esm";export const answer=b+2;',
+  'https://cdn.test/npm/base@1.0.0/+esm': 'export const base=40;',
+}
+
+const fetchFrom = (cdn: Readonly<Record<string, string>>) => async (url: string) => {
+  const source = cdn[url]
+  if (source === undefined) throw new Error('404')
+  return source
+}
+
 const SOURCE = 'export const add = (a: number, b: number): number => a + b\n'
 
 const runWithValue = (value: number) =>
@@ -81,5 +94,34 @@ describe('testInProcess', () => {
     )
 
     expect(result._tag === 'Tested' && result.tests.map((test) => test.status)).toEqual(['passed', 'passed'])
+  })
+
+  it('runs tests that import a package from the package CDN', async () => {
+    const result = await testInProcess(
+      esbuild,
+      projectFixture({
+        'package.json': JSON.stringify({ dependencies: { answer: '1.0.0' } }),
+        'tests/answer.test.ts':
+          "import { expect, it } from 'vitest'\nimport { answer } from 'answer'\nit('answers', () => expect(answer).toBe(42))\n",
+      }),
+      { packageUrlTemplate: PACKAGE_URL_TEMPLATE, fetchText: fetchFrom(CDN) }
+    )
+
+    expect(result._tag === 'Tested' && result.tests.map((test) => test.status)).toEqual(['passed'])
+  })
+
+  it('reports a package the CDN does not serve', async () => {
+    const result = await testInProcess(
+      esbuild,
+      projectFixture({
+        'package.json': JSON.stringify({ dependencies: { missing: '1.0.0' } }),
+        'tests/missing.test.ts': "import { it } from 'vitest'\nimport 'missing'\nit('runs', () => {})\n",
+      }),
+      { packageUrlTemplate: PACKAGE_URL_TEMPLATE, fetchText: fetchFrom(CDN) }
+    )
+
+    expect(result._tag === 'BuildFailed' && result.diagnostics.map((diagnostic) => diagnostic.message)).toEqual([
+      'Cannot download https://cdn.test/npm/missing@1.0.0/+esm: 404',
+    ])
   })
 })

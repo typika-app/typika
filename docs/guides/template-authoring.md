@@ -92,7 +92,10 @@ the template.
   `Purchase` when the catalogue says `Order`.
 - **Small.** Target: 5 to 15 source files, fewer than 400 lines excluding tests. Beyond that, the concept drowns.
 - **No dependencies** outside the standard library and the test tool. A dependency is one more thing to explain,
-  to update and to load in the browser.
+  to update and to load in the browser. The exception is a package the template teaches, from the list `template-check`
+  keeps (`effect` for now, [0037](../decisions/0037-npm-dependencies-in-the-catalogue.md)): in `dependencies`, at an
+  exact version (`"effect": "4.1.7"`), imported by subpath (`effect/Effect`). `template-check` downloads it from the
+  package CDN, like the sandbox, so checking such a template needs the network.
 - **Deterministic.** No implicit clock, randomness or network: inject a `Clock`, an id generator. Failures
   (broker unavailable, payment declined) are simulated by fakes controllable from the tests.
 - **Few comments.** The explanation lives in the tour, not in the code: the learner who exports the template must
@@ -216,7 +219,7 @@ Each template has **at least one `refactor` exercise**; a `fix` is recommended.
 | Layout | `src/`, `tests/` | `go.mod` (`module example.com/shop`), `cmd/shop/main.go`, `internal/<package>/` | `src/main/kotlin/`, `src/test/kotlin/` |
 | Tests | Vitest-compatible API: `describe`, `it` / `test`, `expect`, `beforeEach` — exact subset in [runtimes.md](../specs/runtimes.md) | `testing` package, `*_test.go` files | `kotlin.test` (`@Test`, `assertEquals`…) |
 | `commands.test` | `"vitest"` | `"go test"` | `"kotlin.test"` |
-| Dependencies | None | Standard library only | Kotlin standard library + `kotlin.test` |
+| Dependencies | None, or an allowed package at an exact version | Standard library only | Kotlin standard library + `kotlin.test` |
 | Formatting | oxfmt (repo config) | `gofmt` | Official Kotlin style |
 | Files | kebab-case (`shipping-quote.ts`) | snake_case (`shipping_quote.go`) | PascalCase (`ShippingQuote.kt`) |
 | Outside Typika | `package.json` (`vitest`, `typescript` in devDependencies), `tsconfig.json`, Node ≥ 23.6 | `go.mod` | `settings.gradle.kts`, `build.gradle.kts` (JVM), JDK ≥ 17, Gradle ≥ 8 |
@@ -374,7 +377,7 @@ Manifest and structure:
 
 Code:
 
-- [ ] Common thread vocabulary respected; no dependency outside the standard library and the test tool.
+- [ ] Common thread vocabulary respected; no dependency outside the standard library, the test tool and the allowed packages.
 - [ ] "Run" produces readable output; all tests pass in the sandbox.
 - [ ] Base and template pass the same business test suite; `base.focus` limits the diff to the relevant files.
 - [ ] No comment that repeats the tour.
