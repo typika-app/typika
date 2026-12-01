@@ -1,0 +1,48 @@
+schema = 1
+name = "effect-parse-dont-validate-ts"
+title = "Parse, don't validate with Effect: receiving an order"
+summary = "Decode the JSON of an order with a schema at the boundary, and answer every problem with its path."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["validation", "typeof", "cast", "json"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional"]
+topic = ["fundamental/parse-dont-validate"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-hand-checks.md",
+  "tour/03-schema.md",
+  "tour/04-decode.md",
+  "tour/05-derived-type.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-parse-dont-validate-base/ts"
+focus = ["src/shop/**", "src/checkout/**"]
+
+[[exercises]]
+name = "accept-shipping-option"
+kind = "refactor"
+title = "Accept a shipping option"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/shipping-option.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
