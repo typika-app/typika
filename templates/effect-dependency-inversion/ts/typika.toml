@@ -1,0 +1,48 @@
+schema = 1
+name = "effect-dependency-inversion-ts"
+title = "Services and layers with Effect: confirming an order"
+summary = "Declare what the checkout needs in its type, and provide it once with layers the compiler checks."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["injection", "container", "context", "provider"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional"]
+topic = ["principle/dependency-inversion"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-requirements.md",
+  "tour/03-services.md",
+  "tour/04-layers.md",
+  "tour/05-provide.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-dependency-inversion-base/ts"
+focus = ["src/checkout/**", "src/infrastructure/**", "src/open-shop.ts"]
+
+[[exercises]]
+name = "add-audit-log"
+kind = "refactor"
+title = "Add an audit log"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/audit-log.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]

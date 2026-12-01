@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-dependency-inversion-base-ts"
+title = "Services and layers base: confirming an order"
+summary = "A CheckoutService that receives its order store and notifier through its constructor, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["oop"]
+topic = ["principle/dependency-inversion"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
