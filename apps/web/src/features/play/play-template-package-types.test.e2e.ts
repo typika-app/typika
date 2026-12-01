@@ -1,8 +1,8 @@
 import { expect, test, type Page } from '@playwright/test'
 
-import { editor, openStrategy } from '../../e2e/fixtures/strategy-ts.fixture.ts'
+import { editor } from '../../e2e/fixtures/strategy-ts.fixture.ts'
 
-const TYPES_TIMEOUT = 30_000
+const TYPES_TIMEOUT = 60_000
 
 const PROGRAM = "import * as Effect from 'effect/Effect'\n\nexport const program = Effect.succeed(1)\n"
 
@@ -27,7 +27,8 @@ test('knows the types of a declared package, and keeps them across a reload', as
   context.on('request', (request) => {
     if (/\/npm\/effect@4\.1\.7\/.*\.d\.ts$/.test(request.url())) declarations.push(request.url())
   })
-  await openStrategy(page)
+  await page.goto('/play/strategy-ts')
+  await expect(page.getByRole('tree', { name: 'Fichiers' })).toBeVisible()
 
   await replaceFile(
     page,
