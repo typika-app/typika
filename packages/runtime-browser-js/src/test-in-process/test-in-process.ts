@@ -7,6 +7,7 @@ import type * as esbuild from 'esbuild-wasm'
 
 import { bundle } from '../bundle/bundle.ts'
 import { DEFAULT_PACKAGE_URL_TEMPLATE } from '../domain/constants/default-package-url-template.constant.ts'
+import { fetchTextFromNetwork, loadPackages, type FetchText } from '../load-packages/load-packages.ts'
 import { selectTestFiles } from '../select-test-files/select-test-files.ts'
 import { VITEST_GLOBAL } from '../vitest-shim/vitest-shim.ts'
 
@@ -48,14 +49,28 @@ const testOf = (event: TestEvent): ReadonlyArray<InProcessTest> =>
     ? [{ file: event.file, name: event.name, status: STATUSES[event._tag] }]
     : []
 
+export type InProcessOptions = {
+  readonly packageUrlTemplate?: string
+  readonly fetchText?: FetchText
+}
+
 export const testInProcess = async (
   build: Pick<typeof esbuild, 'build'>,
   snapshot: ProjectSnapshot,
-  packageUrlTemplate: string = DEFAULT_PACKAGE_URL_TEMPLATE
+  { packageUrlTemplate = DEFAULT_PACKAGE_URL_TEMPLATE, fetchText = fetchTextFromNetwork }: InProcessOptions = {}
 ): Promise<InProcessTestResult> => {
   const files = selectTestFiles(snapshot, {})
   const result = await bundle(build, snapshot.files, { _tag: 'Test', files }, packageUrlTemplate)
   if (result._tag === 'Failed') return { _tag: 'BuildFailed', diagnostics: result.diagnostics }
+  const packages = await loadPackages(
+    result.modules.map((module) => module.code),
+    fetchText
+  )
+  if (packages._tag === 'Failed')
+    return {
+      _tag: 'BuildFailed',
+      diagnostics: [{ severity: 'error', message: `Cannot download ${packages.url}: ${packages.reason}` }],
+    }
   Object.assign(globalThis, { [Symbol.for(VITEST_GLOBAL)]: vitestApi })
   runCount += 1
   const run = runCount

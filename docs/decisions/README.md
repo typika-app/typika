@@ -43,3 +43,4 @@ Statuses: `Proposed` (waiting for a spike), `Accepted`, `Superseded by NNNN`.
 | [0034](0034-github-oauth-and-gists.md) | GitHub: OAuth App, exchange on the app server, readable gist | Accepted |
 | [0035](0035-public-instance-hosting.md) | Public instance: Docker behind Caddy on a VPS | Accepted |
 | [0036](0036-go-language-service.md) | Go language service: gopls compiled to WASM | Accepted |
+| [0037](0037-npm-dependencies-in-the-catalogue.md) | npm dependencies in the catalogue: pinned, allowed by name, from the package CDN | Accepted |

@@ -95,3 +95,33 @@ describe('checkTemplates on the templates of the repository', { timeout: 30_000 
     ).toEqual([])
   })
 })
+
+const withDependency = (name: string, version: string) =>
+  strategyText('package.json').replace(
+    '"devDependencies"',
+    `"dependencies": { "${name}": "${version}" },\n  "devDependencies"`
+  )
+
+describe('checkTemplates on a template that imports a package', { timeout: 60_000 }, () => {
+  it('runs its exercises with the package downloaded from the package CDN', async () => {
+    const strategy = await strategyIssues(
+      withStrategyFiles({
+        'package.json': withDependency('effect', '4.1.7'),
+        'tests/effect.test.ts': [
+          "import * as Effect from 'effect/Effect'",
+          "import { expect, it } from 'vitest'",
+          "it('runs an effect', () => expect(Effect.runSync(Effect.succeed(41).pipe(Effect.map((n) => n + 1)))).toBe(42))",
+          '',
+        ].join('\n'),
+      })
+    )
+
+    expect(strategy?.issues.filter((issue) => issue.code.startsWith('E_'))).toEqual([])
+  })
+
+  it('rejects a dependency outside the allowed list', async () => {
+    const issues = await issuesOf(withStrategyFiles({ 'package.json': withDependency('lodash', '4.17.21') }), STRATEGY)
+
+    expect(issues.map((issue) => issue.code)).toContain('E_DEPENDENCY_NOT_ALLOWED')
+  })
+})

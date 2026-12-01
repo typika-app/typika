@@ -421,6 +421,8 @@ Errors block; warnings (`W_`) do not prevent opening in the sandbox.
 | `E_TOUR_REQUIRED_STEP` | registry | `An official tour must start with "overview" and end with "trade-offs".` |
 | `E_SIZE` | registry | `Template exceeds {limit}: {actual}.` |
 | `E_GO_IMPORT_UNAVAILABLE` | registry | `package {path} is not available: Typika runs Go with the standard library only.` |
+| `E_DEPENDENCY_NOT_ALLOWED` | registry | `Package "{name}" is not allowed in an official template.` |
+| `E_DEPENDENCY_NOT_PINNED` | registry | `Package "{name}" must be pinned to an exact version, not "{version}".` |
 | `W_SIZE` | workspace | `Template exceeds {limit}: {actual}.` |
 | `W_UNKNOWN_TOPIC` | workspace | `Topic "{topic}" is not in the registry vocabulary yet.` |
 | `W_EXERCISE_UNDECLARED` | workspace | `Folder "exercises/{name}" is not declared in [[exercises]].` |
