@@ -8,6 +8,7 @@ export const isIsolatedPath = (pathname: string) =>
   ISOLATED_PATHS.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`))
 
 const SCRIPT = /\.(?:m?js|tsx?)$/
+const DEV_MODULE = /^\/@(?:id|fs)\//
 
 const EMBEDDER_POLICY: Headers = { 'Cross-Origin-Embedder-Policy': 'require-corp' }
 
@@ -21,7 +22,7 @@ export const appHeaders = (pathname: string): Headers => ({
   'Referrer-Policy': 'strict-origin-when-cross-origin',
   'Cross-Origin-Resource-Policy': 'same-origin',
   ...(isIsolatedPath(pathname) ? ISOLATION_HEADERS : {}),
-  ...(SCRIPT.test(pathname) ? EMBEDDER_POLICY : {}),
+  ...(SCRIPT.test(pathname) || DEV_MODULE.test(pathname) ? EMBEDDER_POLICY : {}),
 })
 
 export const RUNTIME_HEADERS: Headers = {
