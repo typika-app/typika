@@ -1,0 +1,4 @@
+ref = "github:typika-app/templates/effect-typed-errors/ts@9bfd1a2d74e9"
+maintainers = ["github:grintzdel"]
+category = "official"
+added = 2026-12-02

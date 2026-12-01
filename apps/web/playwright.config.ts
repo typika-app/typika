@@ -32,6 +32,7 @@ export default defineConfig({
         '**/play-template-kotlin.test.e2e.ts',
         '**/play-template-packages.test.e2e.ts',
         '**/play-template-package-types.test.e2e.ts',
+        '**/play-template-effect.test.e2e.ts',
       ],
     },
   ],

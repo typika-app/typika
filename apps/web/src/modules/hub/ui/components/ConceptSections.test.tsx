@@ -20,6 +20,7 @@ describe('ConceptSections', () => {
                   { language: 'typescript', name: 'strategy-ts' },
                   { language: 'go', name: 'strategy-go' },
                 ],
+                libraries: [],
               },
             ],
           },
@@ -37,6 +38,32 @@ describe('ConceptSections', () => {
     )
     expect(within(section).getByRole('link', { name: 'Tout voir' }).getAttribute('href')).toBe(
       '/templates?topic=design-pattern'
+    )
+  })
+
+  it('names the library a concept card uses', () => {
+    render(
+      <ConceptSections
+        sections={[
+          {
+            category: 'principle',
+            families: [],
+            concepts: [
+              {
+                name: 'effect-dependency-inversion-ts',
+                label: 'Dependency inversion',
+                summary: 'Services and layers.',
+                languages: [{ language: 'typescript', name: 'effect-dependency-inversion-ts' }],
+                libraries: ['effect'],
+              },
+            ],
+          },
+        ]}
+      />
+    )
+
+    expect(screen.getByRole('link', { name: /^Dependency inversion avec Effect/ }).getAttribute('href')).toBe(
+      '/templates/effect-dependency-inversion-ts'
     )
   })
 })

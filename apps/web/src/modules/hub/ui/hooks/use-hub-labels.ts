@@ -6,6 +6,10 @@ import { languageNameOf } from '../../../shared/core/domain/language-name.domain
 import { Facet } from '../../core/domain/constants/facet.constant.ts'
 import { TopicCategory, TopicFamily } from '../../core/domain/constants/topic-category.constant.ts'
 
+const LIBRARY_NAMES: Readonly<Record<string, string>> = { effect: 'Effect' }
+
+const libraryNameOf = (id: string) => LIBRARY_NAMES[id] ?? id
+
 const isOneOf = <T extends string>(values: Readonly<Record<string, T>>, value: string): value is T =>
   (Object.values(values) as ReadonlyArray<string>).includes(value)
 
@@ -35,6 +39,8 @@ export const useHubLabels = () => {
         return isOneOf(UseCase, id) ? t(`values.useCase.${id}`) : id
       case Facet.CATEGORY:
         return id === 'official' || id === 'community' ? t(`values.category.${id}`) : id
+      case Facet.LIBRARY:
+        return libraryNameOf(id)
       case Facet.HEALTH:
         return isOneOf(HealthStatus, id) ? t(`values.health.${id}`) : id
       default:
@@ -42,5 +48,13 @@ export const useHubLabels = () => {
     }
   }
 
-  return { category, family, language: languageNameOf, level, value, facet: (id: Facet) => t(`facets.${id}`) }
+  return {
+    category,
+    family,
+    language: languageNameOf,
+    library: libraryNameOf,
+    level,
+    value,
+    facet: (id: Facet) => t(`facets.${id}`),
+  }
 }
