@@ -9,6 +9,7 @@ import {
 } from '@typika/manifest'
 import * as Effect from 'effect/Effect'
 
+import { checkDependencies } from '../check-dependencies/check-dependencies.ts'
 import { checkExercises, type RunTests } from '../check-exercises/check-exercises.ts'
 import { checkRefs } from '../check-refs/check-refs.ts'
 import { checkTourOrder } from '../check-tour-order/check-tour-order.ts'
@@ -119,6 +120,7 @@ export const checkTemplates = (
               ...duplicateNames(validated, dir, manifest.name),
               ...checkRefs(manifest, refOf(dir), manifestAt),
               ...checkTourOrder(manifest, result.tourIds, tourIdsAt),
+              ...checkDependencies(files),
               ...(runner?.checkFiles?.(files) ?? []),
               ...exerciseIssues,
             ],
