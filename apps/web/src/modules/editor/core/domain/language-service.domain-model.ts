@@ -119,4 +119,6 @@ export const isGoSourcePath = (path: string) => path.endsWith('.go')
 export const isServedPath = (path: string) =>
   isAnalyzedPath(path) || (isGoSourcePath(path) && !path.startsWith(EXERCISES))
 
+export const isConfigurationPath = (path: string) => CONFIGURATION.test(path) && !path.startsWith(EXERCISES)
+
 export const isLanguageServiceInput = (path: string) => ANALYZED.test(path) || CONFIGURATION.test(path)

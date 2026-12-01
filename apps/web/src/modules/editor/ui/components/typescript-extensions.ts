@@ -176,7 +176,7 @@ const signatureHelp = (session: LanguageServiceSession, path: string) =>
     }
   })
 
-const fileSync = (session: LanguageServiceSession, path: string) =>
+export const fileSync = (session: LanguageServiceSession, path: string) =>
   ViewPlugin.define((view) => {
     void run(session.updateFile(path, view.state.doc.toString()))
     return {
