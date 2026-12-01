@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-typed-errors-base-ts"
+title = "Typed errors base: a checkout that throws"
+summary = "A checkout whose failures are thrown exceptions that its signature does not show, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["functional"]
+topic = ["fundamental/typed-errors"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]

@@ -403,13 +403,14 @@ with their wave.
 
 - **Problem**: `placeOrder` throws when a product is out of stock or the card is declined. Its signature says
   `OrderId`; the caller learns the failures by reading the code, and a new one compiles without anyone handling it.
-- **Template**: one `Data.TaggedError` per failure (`OutOfStock`, `PaymentDeclined`); `placeOrder` returns
-  `Effect<OrderId, OutOfStock | PaymentDeclined>`; the checkout handler turns each one into a response with
+- **Template**: one `Data.TaggedError` per failure (`OutOfStockError`, `PaymentDeclinedError`); `placeOrder` returns
+  `Effect<OrderId, OutOfStockError | PaymentDeclinedError>`; the checkout handler turns each one into a response with
   `Effect.catchTags`, and the compiler sees what is left.
 - **Tour**: `overview` · `hidden-failures` · `tagged-errors` · `error-channel` · `catch-tag` · `trade-offs`.
 - **Exercises**: `refactor` `refuse-unshippable-address` (from base): refuse an order shipped to a country the shop
   does not serve, with its own message. In the base, nothing tells the handler about the new `throw`; here, the error
   channel grows and the handler no longer compiles until it answers it.
+  `fix` `answer-declined-payment`: the handler lost its `PaymentDeclinedError` case, and no longer compiles.
 - **Links**: `effect-parse-dont-validate-ts` (decoding errors are typed errors too), the state machine (an invalid
   transition as a typed error).
 
