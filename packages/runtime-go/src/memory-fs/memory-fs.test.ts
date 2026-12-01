@@ -40,9 +40,15 @@ describe('makeMemoryFs', () => {
     const fs = makeMemoryFs()
     fs.writeFile('/a/file', bytes('x'))
 
-    await expect(call((done) => fs.api.stat('/a/missing', done))).rejects.toMatchObject({ code: 'ENOENT' })
-    await expect(call((done) => fs.api.mkdir('/a', 0o755, done))).rejects.toMatchObject({ code: 'EEXIST' })
-    await expect(call((done) => fs.api.rmdir('/a', done))).rejects.toMatchObject({ code: 'ENOTEMPTY' })
+    await expect(call((done) => fs.api.stat('/a/missing', done))).rejects.toMatchObject({
+      code: 'ENOENT',
+    })
+    await expect(call((done) => fs.api.mkdir('/a', 0o755, done))).rejects.toMatchObject({
+      code: 'EEXIST',
+    })
+    await expect(call((done) => fs.api.rmdir('/a', done))).rejects.toMatchObject({
+      code: 'ENOTEMPTY',
+    })
     await expect(call((done) => fs.api.close(99, done))).rejects.toMatchObject({ code: 'EBADF' })
   })
 
@@ -55,6 +61,24 @@ describe('makeMemoryFs', () => {
 
     expect(text(fs.readFile('/moved/data.txt'))).toBe('data')
     expect(fs.exists('/work/pkg')).toBe(false)
+  })
+
+  it('gives each file its own inode, kept across a rename, as gopls tells files apart by device and inode', async () => {
+    type Stat = { dev: number; ino: number }
+    const fs = makeMemoryFs()
+    fs.writeFile('/work/go.mod', bytes('module shop'))
+    fs.writeFile('/work/main.go', bytes('package main'))
+    await call((done) => fs.api.mkdir('/work/pkg', 0o755, done))
+    const stat = (path: string) => call<Stat>((done) => fs.api.stat(path, done))
+    const before = await stat('/work/main.go')
+
+    await call((done) => fs.api.rename('/work/main.go', '/work/pkg/main.go', done))
+
+    const ids = await Promise.all(['/work/go.mod', '/work/pkg', '/work', '/'].map(stat))
+    const moved = await stat('/work/pkg/main.go')
+    expect(moved?.ino).toBe(before?.ino)
+    expect(new Set([...ids, moved].map((id) => `${String(id?.dev)}:${String(id?.ino)}`)).size).toBe(5)
+    expect(moved?.ino).not.toBe(0)
   })
 
   it('sends what is written to the standard streams to the output listener', () => {

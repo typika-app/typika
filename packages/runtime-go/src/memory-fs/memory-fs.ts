@@ -1,5 +1,11 @@
-type FileNode = { readonly kind: 'file'; data: Uint8Array; size: number; mtimeMs: number }
-type DirNode = { readonly kind: 'dir'; mtimeMs: number }
+type FileNode = {
+  readonly kind: 'file'
+  readonly ino: number
+  data: Uint8Array
+  size: number
+  mtimeMs: number
+}
+type DirNode = { readonly kind: 'dir'; readonly ino: number; mtimeMs: number }
 type Node = FileNode | DirNode
 
 type OpenFile = { readonly path: string; readonly flags: number; position: number }
@@ -38,8 +44,8 @@ export const normalizePath = (path: string, cwd = '/'): string => {
 const parentOf = (path: string) => path.slice(0, Math.max(path.lastIndexOf('/'), 0)) || '/'
 
 const statOf = (node: Node) => ({
-  dev: 0,
-  ino: 0,
+  dev: 1,
+  ino: node.ino,
   mode: node.kind === 'dir' ? S_IFDIR | 0o755 : S_IFREG | 0o644,
   nlink: 1,
   uid: 0,
@@ -86,7 +92,16 @@ const ok = (callback: Callback, operation: () => void = () => undefined) =>
 const ignoreOutput = () => undefined
 
 export const makeMemoryFs = () => {
-  const nodes = new Map<string, Node>([['/', { kind: 'dir', mtimeMs: Date.now() }]])
+  let lastIno = 0
+  const dirNode = (): DirNode => ({ kind: 'dir', ino: ++lastIno, mtimeMs: Date.now() })
+  const fileNode = (data: Uint8Array): FileNode => ({
+    kind: 'file',
+    ino: ++lastIno,
+    data,
+    size: data.byteLength,
+    mtimeMs: Date.now(),
+  })
+  const nodes = new Map<string, Node>([['/', dirNode()]])
   const openFiles = new Map<number, OpenFile>()
   let nextFd = FIRST_FD
   let cwd = '/'
@@ -99,7 +114,7 @@ export const makeMemoryFs = () => {
     if (node?.kind === 'dir') return
     if (node !== undefined) throw fsError('ENOTDIR', path)
     ensureDir(parentOf(path))
-    nodes.set(path, { kind: 'dir', mtimeMs: Date.now() })
+    nodes.set(path, dirNode())
   }
 
   const existingDir = (path: string) => {
@@ -172,7 +187,7 @@ export const makeMemoryFs = () => {
         if (existing === undefined) {
           if ((flags & constants.O_CREAT) === 0) throw fsError('ENOENT', resolved)
           existingDir(parentOf(resolved))
-          nodes.set(resolved, { kind: 'file', data: new Uint8Array(0), size: 0, mtimeMs: Date.now() })
+          nodes.set(resolved, fileNode(new Uint8Array(0)))
         } else if (existing.kind === 'file' && (flags & constants.O_TRUNC) !== 0) {
           existing.size = 0
         } else if (existing.kind === 'dir' && (flags & (constants.O_WRONLY | constants.O_RDWR)) !== 0) {
@@ -199,7 +214,7 @@ export const makeMemoryFs = () => {
         const resolved = resolve(path)
         if (nodes.has(resolved)) throw fsError('EEXIST', resolved)
         existingDir(parentOf(resolved))
-        nodes.set(resolved, { kind: 'dir', mtimeMs: Date.now() })
+        nodes.set(resolved, dirNode())
       }),
     readdir: (path: string, callback: Callback<Array<string>>) =>
       run(callback, () => {
@@ -275,7 +290,7 @@ export const makeMemoryFs = () => {
     writeFile: (path: string, content: Uint8Array) => {
       const resolved = normalizePath(path)
       ensureDir(parentOf(resolved))
-      nodes.set(resolved, { kind: 'file', data: content, size: content.byteLength, mtimeMs: Date.now() })
+      nodes.set(resolved, fileNode(content))
     },
     readFile: (path: string): Uint8Array<ArrayBuffer> | undefined => {
       const node = nodes.get(normalizePath(path))
