@@ -85,11 +85,16 @@ const replayExercise = async (page: Page, appUrl: string, template: IndexTemplat
   if (progress === null || Number(progress[1]) >= Number(progress[2]))
     throw new ProbeError(`${exercise}: the target tests pass before the exercise is solved`)
   await panel.getByRole('button', { name: 'Apply the solution' }).click()
-  await page.getByRole('alertdialog').getByRole('button', { name: 'Apply the solution' }).click()
-  await waitFor(panel.getByText('Run the tests to see your progress.'), `${exercise}: the applied solution`)
-  await runTestsToTheEnd(page)
+  const dialog = page.getByRole('alertdialog')
+  await dialog.getByRole('button', { name: 'Apply the solution' }).click()
+  await dialog.waitFor({ state: 'hidden', timeout: STEP_TIMEOUT_MS })
+  const solved = panel.getByText(/^Exercise solved[.!]$/)
   try {
-    await waitFor(panel.getByText(/^Exercise solved[.!]$/), `${exercise}: the solved exercise`)
+    for (let attempt = 1; attempt <= TEST_ATTEMPTS; attempt += 1) {
+      await runTestsToTheEnd(page)
+      if (await solved.isVisible()) return
+    }
+    await waitFor(solved, `${exercise}: the solved exercise`)
   } catch (error) {
     const progress = await panel
       .getByText(PROGRESS)
