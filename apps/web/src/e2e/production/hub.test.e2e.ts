@@ -23,7 +23,7 @@ test.describe('without JavaScript', () => {
     await page.goto(`${APP_URL}/templates`)
 
     const results = page.getByRole('list', { name: 'Templates' })
-    await expect(results.getByRole('listitem')).toHaveCount(30)
+    await expect(results.getByRole('listitem')).toHaveCount(33)
     await expect(results.getByRole('link', { name: /Strategy: shipping options.*Go/ })).toHaveAttribute(
       'href',
       '/templates/strategy-go'
@@ -47,7 +47,7 @@ test.describe('without JavaScript', () => {
     await page.getByRole('searchbox', { name: 'Search templates' }).press('Enter')
 
     await expect(page).toHaveURL(`${APP_URL}/templates?q=switch`)
-    await expect(page.getByRole('list', { name: 'Templates' }).getByRole('listitem')).toHaveCount(30)
+    await expect(page.getByRole('list', { name: 'Templates' }).getByRole('listitem')).toHaveCount(33)
   })
 
   test('reads a template page', async ({ page }) => {

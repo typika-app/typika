@@ -65,3 +65,11 @@ label = "Composition over inheritance"
 [[topics]]
 id = "fundamental/typed-errors"
 label = "Typed errors"
+
+[[topics]]
+id = "fundamental/parse-dont-validate"
+label = "Parse, don't validate"
+
+[[topics]]
+id = "fundamental/retry"
+label = "Retry and timeout"
