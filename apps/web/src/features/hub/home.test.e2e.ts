@@ -17,12 +17,14 @@ test.describe('home', () => {
     ).toHaveAttribute('href', '/templates/hexagonal-ts')
     await expect(page.getByRole('region', { name: 'Principes SOLID' }).getByRole('listitem')).toHaveCount(6)
     const fundamentals = page.getByRole('region', { name: 'Fondamentaux' })
-    await expect(fundamentals.getByRole('listitem')).toHaveCount(4)
+    await expect(fundamentals.getByRole('listitem')).toHaveCount(6)
     await expect(fundamentals.getByRole('link')).toContainText([
       'TypeScriptJavaScriptGo',
       'Typed errors avec Effect',
       "Parse, don't validate avec Effect",
       'Retry and timeout avec Effect',
+      'Derived state avec Effect',
+      'Async state avec Effect',
     ])
     await expect(page.locator('a[href*="-base-"]')).toHaveCount(0)
   })

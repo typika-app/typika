@@ -73,3 +73,11 @@ label = "Parse, don't validate"
 [[topics]]
 id = "fundamental/retry"
 label = "Retry and timeout"
+
+[[topics]]
+id = "fundamental/derived-state"
+label = "Derived state"
+
+[[topics]]
+id = "fundamental/async-state"
+label = "Async state"
