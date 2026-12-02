@@ -306,8 +306,10 @@ Required cross-cutting tests:
 - **CI (GitHub Actions)**, on each PR and each push to `main` that touch something other than the documentation
   (`.github/workflows/ci.yml`):
   a `kotlin-image` job builds the Kotlin service image once, with its layers in the GitHub Actions cache and one retry,
-  and hands it to the other jobs as an artifact. A `check` job runs lint, format, `turbo run typecheck test`,
-  `template-check` and `registry:build`, with Go, Gradle and the Kotlin service. Four `e2e-shard` jobs split the dev
+  and hands it to the other jobs as an artifact. The required `check` check passes when three jobs pass:
+  `check-static` (lint, format, `turbo run typecheck`), `check-test` (`turbo run test` in three groups: the Kotlin
+  packages, `runtime-go`, the rest) and `check-templates` (`template-check` and `registry:build`, with the Kotlin
+  service). Four `e2e-shard` jobs split the dev
   E2E with `--shard`, and an `e2e-production` job runs the production E2E, then `docker build` and the production E2E
   without the test registry against the image. The required `e2e` check passes when all of them pass. The
   `.github/actions/setup` action installs the common tooling.

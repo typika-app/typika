@@ -69,11 +69,53 @@ jobs:
           path: ${{ runner.temp }}/kotlin-compiler.tar
           retention-days: 1
 
-  check:
+  check-static:
+    needs: changes
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - uses: ./.github/actions/setup
+      - run: pnpm lint
+      - run: pnpm format:check
+      - run: pnpm turbo run typecheck --continue
+
+  check-test:
     needs: [changes, kotlin-image]
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: kotlin
+            filters: --filter=@typika/kotlin-compiler --filter=@typika/runtime-kotlin
+          - group: go
+            filters: --filter=@typika/runtime-go
+          - group: rest
+            filters: --filter=!@typika/kotlin-compiler --filter=!@typika/runtime-kotlin --filter=!@typika/runtime-go
+    env:
+      KOTLIN_COMPILER_IMAGE_LOADED: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotlin-compiler-image
+          path: ${{ runner.temp }}
+      - run: docker load --input "$RUNNER_TEMP/kotlin-compiler.tar"
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @typika/web exec playwright install --with-deps chromium webkit
+      - run: pnpm turbo run test --concurrency=1 --continue ${{ matrix.filters }}
+
+  check-templates:
+    needs: [changes, kotlin-image]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     env:
       KOTLIN_COMPILER_IMAGE_LOADED: 'true'
     steps:
@@ -88,19 +130,20 @@ jobs:
       - uses: ./.github/actions/setup
         with:
           kotlin: true
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: 25
-      - uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: 9.8.1
-      - run: pnpm --filter @typika/web exec playwright install --with-deps chromium webkit
-      - run: pnpm lint
-      - run: pnpm format:check
-      - run: pnpm turbo run typecheck test --concurrency=1 --continue
       - run: pnpm template-check
       - run: pnpm registry:build
+
+  check:
+    needs: [changes, check-static, check-test, check-templates]
+    if: always() && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ needs.check-static.result }} ${{ needs.check-test.result }} ${{ needs.check-templates.result }}
+        run: |
+          echo "check-static, check-test, check-templates: $RESULTS"
+          [ "$RESULTS" = 'success success success' ]
 
   e2e-shard:
     needs: [changes, kotlin-image]
