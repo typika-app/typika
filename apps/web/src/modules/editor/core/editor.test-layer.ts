@@ -9,6 +9,7 @@ import { LanguageServicePort, type LanguageServiceSession } from './ports/langua
 export type InMemoryLanguageService = {
   readonly started: ReadonlyArray<LanguageServiceFiles>
   readonly connected: ReadonlyArray<{ readonly rootUri: string; readonly files: LanguageServiceFiles }>
+  readonly disconnected: () => number
   readonly layer: Layer.Layer<LanguageServicePort>
 }
 
@@ -37,6 +38,7 @@ export const makeLanguageServiceSessionInMemory = (files: LanguageServiceFiles):
 export const makeLanguageServiceInMemory = (): InMemoryLanguageService => {
   const started: Array<LanguageServiceFiles> = []
   const connected: Array<{ readonly rootUri: string; readonly files: LanguageServiceFiles }> = []
+  let disconnected = 0
   const sessionFor = (files: LanguageServiceFiles) => {
     libraries ??= collectTypeScriptLibraries()
     return sessionOf(makeTypeScriptProject({ libraries, files }))
@@ -48,10 +50,13 @@ export const makeLanguageServiceInMemory = (): InMemoryLanguageService => {
         return sessionFor(files)
       }),
     connect: (server, files) =>
-      Effect.sync(() => {
-        connected.push({ rootUri: server.rootUri, files })
-        return sessionFor(files)
-      }),
+      Effect.andThen(
+        Effect.addFinalizer(() => Effect.sync(() => void (disconnected += 1))),
+        Effect.sync(() => {
+          connected.push({ rootUri: server.rootUri, files })
+          return sessionFor(files)
+        })
+      ),
   })
-  return { started, connected, layer }
+  return { started, connected, disconnected: () => disconnected, layer }
 }

@@ -96,7 +96,8 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
   const { t } = useTranslation(['editor', 'tour', 'diff', 'exercise', 'runtime'])
   const languageMenu = useLanguageMenu()
   const project = useTemplateProject(projectKey)
-  const languageService = useLanguageService(projectKey)
+  const tabs = useEditorTabs(project.template?.entry)
+  const languageService = useLanguageService(projectKey, { openPaths: tabs.tabs.map(({ path }) => path) })
   const writeRuntimeFiles = useWriteProjectFiles(projectKey)
   const deleteRuntimeFiles = useDeleteProjectFiles(projectKey)
   const edits = useEditFiles({
@@ -140,7 +141,6 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
     exercises: template?.exercises ?? [],
     testRun: runtime.testRun,
   })
-  const tabs = useEditorTabs(template?.entry)
   const contentOf = (path: string) => edits.editedContentOf(path) ?? template?.contentOf(path) ?? ''
   const fileTree = useFileTreeEditing({
     paths: [...currentFiles.keys()],
