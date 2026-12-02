@@ -1,0 +1,48 @@
+schema = 1
+name = "effect-derived-state-ts"
+title = "Derived state with Effect: a cart page"
+summary = "Keep the lines of a cart in one atom and derive its count, total and shipping banner, so the page never shows a stale value."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["atom", "signal", "computed", "store", "state"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional", "reactive"]
+topic = ["fundamental/derived-state"]
+level = "intermediate"
+useCase = ["frontend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-stored-totals.md",
+  "tour/03-source-atom.md",
+  "tour/04-derived-atoms.md",
+  "tour/05-registry.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-derived-state-base/ts"
+focus = ["src/cart/**", "src/open-cart.ts"]
+
+[[exercises]]
+name = "apply-promo-code"
+kind = "refactor"
+title = "Apply a promo code"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/promo-code.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
