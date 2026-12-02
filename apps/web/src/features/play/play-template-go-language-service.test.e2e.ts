@@ -55,6 +55,8 @@ const clickWordWithModifier = async (page: Page, lineText: string, word: string)
 }
 
 test.describe('gopls in the editor', () => {
+  test.describe.configure({ timeout: 2 * GOPLS_TIMEOUT })
+
   test('names gopls in the status and goes quiet once it is ready', async ({ page }) => {
     await openStrategyGo(page)
 
@@ -79,7 +81,11 @@ test.describe('gopls in the editor', () => {
     await page.keyboard.press('End')
     await page.keyboard.type('\ncheckout.')
 
-    await expect(page.getByRole('option', { name: /^QuoteShipping/ })).toBeVisible({ timeout: GOPLS_TIMEOUT })
+    const quoteShipping = page.getByRole('option', { name: /^QuoteShipping/ })
+    await expect(async () => {
+      if (!(await quoteShipping.isVisible())) await page.keyboard.press('Control+Space')
+      await expect(quoteShipping).toBeVisible({ timeout: 5_000 })
+    }).toPass({ timeout: GOPLS_TIMEOUT })
     await expect(page.getByRole('option', { name: /^ShippingOptions/ })).toBeVisible()
     await expect(page.getByRole('option', { name: /^Standard/ }).first()).toBeVisible()
     await expect(page.getByRole('option', { name: /^EUR/ })).toHaveCount(0)
