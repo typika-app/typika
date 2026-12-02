@@ -34,6 +34,7 @@ export default defineConfig({
         '**/play-template-package-types.test.e2e.ts',
         '**/play-template-effect.test.e2e.ts',
         '**/play-template-preview.test.e2e.ts',
+        '**/play-template-effect-frontend.test.e2e.ts',
       ],
     },
   ],

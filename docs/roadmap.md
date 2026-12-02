@@ -889,6 +889,14 @@ candidate) and records it in an ADR. Done when a project that writes to its page
 registry PR of the two templates, with the E2E of the slice: the page renders in the preview, and the tests and the
 exercise are green.
 
+Status (2026-12-02): slice 4 delivered, and with it M9. (a) `browser-js` projects with an `index.html` get a preview
+([0039](decisions/0039-browser-js-preview.md)). (b) `effect-derived-state-ts` and (c) `effect-async-state-ts`, with
+their bases, import everything from `effect/reactivity`: jsDelivr bundles each subpath on its own, and `Atom.batch`
+from one bundle misses a registry from another. (d) The four templates are in the index, pinned on `807f04899e7f`;
+the topics `fundamental/derived-state` and `fundamental/async-state` enter the vocabulary.
+`play-template-effect-frontend` runs in Chromium and WebKit: the cart derives its totals in the preview, the order
+page shows the next stage on refresh, and the promo code exercise turns its 4 target tests green.
+
 ---
 
 ## After M7 (not planned)
