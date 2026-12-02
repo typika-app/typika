@@ -405,7 +405,8 @@ slice 3 of M9, and of slice 4 for the frontend ones (`4b`, `4c`).
 Templates 6 and 7 are frontend (`useCase = ["frontend"]`): a page of the shop in `index.html`, shown in the preview,
 whose state lives in atoms of `effect/reactivity` and whose DOM is written by a plain `render` function, without React
 ([0038](../decisions/0038-effect-frontend-library.md)). Their tests drive the atoms through an `AtomRegistry`, with no
-DOM.
+DOM. They import `Atom`, `AtomRegistry` and `AsyncResult` from `effect/reactivity`, not from one subpath each: the
+package CDN bundles each subpath on its own, and `Atom.batch` from one bundle does not reach a registry from another.
 
 ### 9.1 Typed errors — `fundamental/typed-errors`
 

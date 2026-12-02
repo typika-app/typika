@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-derived-state-base-ts"
+title = "Derived state base: a cart that stores its totals"
+summary = "A cart page whose count, total and shipping banner are fields that every change updates by hand, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["oop", "reactive"]
+topic = ["fundamental/derived-state"]
+level = "intermediate"
+useCase = ["frontend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
