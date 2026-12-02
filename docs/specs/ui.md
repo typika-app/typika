@@ -60,7 +60,7 @@ Goal: bring the learner to a concept in two clicks.
 │ [SRP] [OCP] [LSP] [ISP] [DIP]                                            │
 │ Design patterns    Creational · Structural · Behavioral        See all → │
 │ [Strategy] [Observer] [Decorator] [Factory Method] [Adapter]             │
-│ OOP fundamentals                                                         │
+│ Fundamentals                                                             │
 │ [Composition vs inheritance]                                             │
 ├──────────────────────────────────────────────────────────────────────────┤
 │ Resume: strategy-ts · modified 2 h ago                    (if projects)  │

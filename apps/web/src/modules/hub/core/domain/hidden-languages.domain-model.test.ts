@@ -36,14 +36,29 @@ describe('hidden languages', () => {
             label: 'Strategy',
             summary: '',
             languages: [link('typescript', 'strategy-ts'), link('kotlin', 'strategy-kotlin')],
+            libraries: [],
           },
-          { name: 'visitor-kotlin', label: 'Visitor', summary: '', languages: [link('kotlin', 'visitor-kotlin')] },
+          {
+            name: 'visitor-kotlin',
+            label: 'Visitor',
+            summary: '',
+            languages: [link('kotlin', 'visitor-kotlin')],
+            libraries: [],
+          },
         ],
       },
       {
         category: 'architecture',
         families: [],
-        concepts: [{ name: 'cqrs-kotlin', label: 'CQRS', summary: '', languages: [link('kotlin', 'cqrs-kotlin')] }],
+        concepts: [
+          {
+            name: 'cqrs-kotlin',
+            label: 'CQRS',
+            summary: '',
+            languages: [link('kotlin', 'cqrs-kotlin')],
+            libraries: [],
+          },
+        ],
       },
     ]
 
@@ -52,7 +67,13 @@ describe('hidden languages', () => {
         category: 'design-pattern',
         families: [],
         concepts: [
-          { name: 'strategy-ts', label: 'Strategy', summary: '', languages: [link('typescript', 'strategy-ts')] },
+          {
+            name: 'strategy-ts',
+            label: 'Strategy',
+            summary: '',
+            languages: [link('typescript', 'strategy-ts')],
+            libraries: [],
+          },
         ],
       },
     ])
@@ -69,6 +90,7 @@ describe('hidden languages', () => {
             label: 'Strategy',
             summary: '',
             languages: [link('go', 'strategy-go'), link('kotlin', 'strategy-kotlin')],
+            libraries: [],
           },
         ],
       },

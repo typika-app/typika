@@ -46,7 +46,15 @@ export const ConceptSections = ({ sections }: ConceptSectionsProps) => {
                   href={`/templates/${concept.name}`}
                   className="block h-full rounded-lg border border-border bg-surface-raised p-5 shadow-sm transition-[border-color,box-shadow,translate] duration-150 hover:-translate-y-px hover:border-accent hover:shadow-md"
                 >
-                  <span className="block font-semibold">{concept.label}</span>
+                  <span className="block font-semibold">
+                    {concept.label}
+                    {concept.libraries.length > 0 && ' '}
+                    {concept.libraries.length > 0 && (
+                      <span className="font-normal text-fg-muted">
+                        {t('withLibraries', { libraries: concept.libraries.map(labels.library).join(', ') })}
+                      </span>
+                    )}
+                  </span>
                   <span className="mt-1 block text-base text-fg-muted">{concept.summary}</span>
                   <LanguageChips languages={concept.languages.map(({ language }) => language)} />
                 </a>

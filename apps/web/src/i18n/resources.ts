@@ -21,11 +21,12 @@ export const resources = {
       search: { label: 'Search templates', placeholder: 'Search' },
       hero: { title: 'Learn architecture by running code.', browse: 'Browse the templates' },
       seeAll: 'See all',
+      withLibraries: 'with {{libraries}}',
       categories: {
         architecture: 'Architecture',
         principle: 'SOLID principles',
         'design-pattern': 'Design patterns',
-        fundamental: 'OOP fundamentals',
+        fundamental: 'Fundamentals',
       },
       families: { creational: 'Creational', structural: 'Structural', behavioral: 'Behavioral' },
       facets: {
@@ -552,11 +553,12 @@ export const resources = {
       search: { label: 'Rechercher des templates', placeholder: 'Rechercher' },
       hero: { title: 'Apprenez l’architecture en exécutant du code.', browse: 'Parcourir les templates' },
       seeAll: 'Tout voir',
+      withLibraries: 'avec {{libraries}}',
       categories: {
         architecture: 'Architecture',
         principle: 'Principes SOLID',
         'design-pattern': 'Design patterns',
-        fundamental: 'Fondamentaux POO',
+        fundamental: 'Fondamentaux',
       },
       families: { creational: 'Créationnels', structural: 'Structurels', behavioral: 'Comportementaux' },
       facets: {

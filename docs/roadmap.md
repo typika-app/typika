@@ -864,6 +864,14 @@ most; a missing package or file is left out, and the project still runs. The edi
 and `tsconfig.json` to the worker: it only synced source files, so a new dependency went unseen. The app's
 `connect-src` adds the origin of those files.
 
+Status (2026-12-02): slice 3 wave (a) delivered. `effect-typed-errors-ts` and `effect-dependency-inversion-ts`, with
+their bases, are in the index, pinned on `9bfd1a2d74e9`, and healthy; the topic `fundamental/typed-errors` enters the
+vocabulary. A concept card on the home page names the library its template uses ("Dependency inversion with Effect"),
+since an Effect template has no variant and stands next to the plain one; the fundamentals category drops "OOP".
+`play-template-effect` checks the M9 criterion in Chromium and WebKit: on `effect-dependency-inversion-ts`, hovering
+`placeOrder` shows `Effect<OrderId, never, OrderRepository | Notifier>`, and removing `SmtpMailer` from the layers
+reports that `Notifier` is missing, before any run.
+
 Plan of slice 4 (2026-12-02): the library is Effect Atom from `effect`, rendered without React
 ([0038](decisions/0038-effect-frontend-library.md)). Effect UI has no package and its repository is archived; the atoms
 of `effect/reactivity` need no package beyond `effect`. The slice has four PRs, one per wave, in order. (a)

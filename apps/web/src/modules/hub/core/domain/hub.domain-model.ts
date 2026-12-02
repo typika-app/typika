@@ -14,6 +14,7 @@ export type ConceptCard = {
   readonly label: string
   readonly summary: string
   readonly languages: ReadonlyArray<LanguageLink>
+  readonly libraries: ReadonlyArray<string>
 }
 
 export type ConceptSection = {
@@ -113,7 +114,8 @@ export const conceptSectionsOf = (index: RegistryIndex): ReadonlyArray<ConceptSe
     const lead = members.find(({ name }) => name === languages[0]?.name)
     if (lead === undefined) return []
     const topic = topicOf(index, lead.manifest.facets.topic[0] ?? lead.name)
-    return [{ name: lead.name, label: topic.label, summary: lead.manifest.summary, languages, topic }]
+    const libraries = lead.manifest.facets.library
+    return [{ name: lead.name, label: topic.label, summary: lead.manifest.summary, languages, libraries, topic }]
   })
   const rank = (topic: IndexTopic) => {
     const position = index.vocabulary.topics.findIndex(({ id }) => id === topic.id)

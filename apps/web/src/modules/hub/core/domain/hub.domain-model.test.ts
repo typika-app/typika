@@ -16,6 +16,7 @@ describe('conceptSectionsOf', () => {
             label: 'Hexagonal architecture',
             summary: 'Ports and adapters.',
             languages: [{ language: 'typescript', name: 'hexagonal-ts' }],
+            libraries: [],
           },
         ],
       },
@@ -31,6 +32,7 @@ describe('conceptSectionsOf', () => {
               { language: 'typescript', name: 'strategy-ts' },
               { language: 'go', name: 'strategy-go' },
             ],
+            libraries: [],
           },
           expect.objectContaining({ name: 'observer-ts', label: 'Observer' }),
         ],
@@ -64,6 +66,24 @@ describe('conceptSectionsOf', () => {
           { language: 'go', name: 'decorator-go' },
         ],
       }),
+    ])
+  })
+
+  it('gives a template that uses a library its own card, named after that library', () => {
+    const index = hubIndex()
+    const sections = conceptSectionsOf({
+      ...index,
+      templates: [
+        ...index.templates,
+        indexTemplate('effect-hexagonal-ts', {
+          manifest: { facets: { topic: ['architecture/hexagonal'], library: ['effect'] } },
+        }),
+      ],
+    })
+
+    expect(sections[0]?.concepts).toEqual([
+      expect.objectContaining({ name: 'effect-hexagonal-ts', label: 'Hexagonal architecture', libraries: ['effect'] }),
+      expect.objectContaining({ name: 'hexagonal-ts', libraries: [] }),
     ])
   })
 

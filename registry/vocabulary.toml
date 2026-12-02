@@ -61,3 +61,7 @@ label = "Adapter"
 [[topics]]
 id = "fundamental/composition-over-inheritance"
 label = "Composition over inheritance"
+
+[[topics]]
+id = "fundamental/typed-errors"
+label = "Typed errors"
