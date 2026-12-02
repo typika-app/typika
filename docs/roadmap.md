@@ -864,6 +864,18 @@ most; a missing package or file is left out, and the project still runs. The edi
 and `tsconfig.json` to the worker: it only synced source files, so a new dependency went unseen. The app's
 `connect-src` adds the origin of those files.
 
+Plan of slice 4 (2026-12-02): the library is Effect Atom from `effect`, rendered without React
+([0038](decisions/0038-effect-frontend-library.md)). Effect UI has no package and its repository is archived; the atoms
+of `effect/reactivity` need no package beyond `effect`. The slice has four PRs, one per wave, in order. (a)
+`browser-preview`: a `browser-js` project with an `index.html` gets a preview. The sandbox shows it in a Preview tab of
+the side panel, the embed shows it for `panel=preview`, and an edit followed by Run reloads it. The wave chooses how the
+runtime origin serves the page and its bundle (the spec names a Service Worker; a `blob:` document is the other
+candidate) and records it in an ADR. Done when a project that writes to its page renders in Chromium and WebKit. (b)
+`effect-derived-state-ts` and its base ([catalogue §9.6](specs/catalogue.md#96-derived-state--fundamentalderived-state)).
+(c) `effect-async-state-ts` and its base ([§9.7](specs/catalogue.md#97-async-state--fundamentalasync-state)). (d) The
+registry PR of the two templates, with the E2E of the slice: the page renders in the preview, and the tests and the
+exercise are green.
+
 ---
 
 ## After M7 (not planned)
@@ -892,4 +904,4 @@ Ideas, to prioritize when the time comes:
 | R8 | Kotlin compilation service | Cleared: in-house service, JS target ([0019](decisions/0019-kotlin-runtime.md)); WebKit checked, Firefox out of scope |
 | R9 | Compilation service abuse | Cleared: limits, isolation and rate limiting by IP ([0028](decisions/0028-kotlin-compilation-workers.md), [0029](decisions/0029-kotlin-relay-rate-limit.md)), load test in M6 |
 | R10 | gopls in the browser | Cleared: gopls in WASM ([0036](decisions/0036-go-language-service.md)); WebKit needs deferred file callbacks |
-| R11 | Effect UI is a preview, not on npm, its repository archived on 2026-12-01 | Slice 4 of M9 chooses between Effect UI and Effect Atom when its turn comes |
+| R11 | Effect UI is a preview, not on npm, its repository archived on 2026-12-01 | Cleared: Effect Atom from `effect`, rendered without React ([0038](decisions/0038-effect-frontend-library.md)) |
