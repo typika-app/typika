@@ -38,15 +38,53 @@ jobs:
             echo code=false >> "$GITHUB_OUTPUT"
           fi
 
-  check:
+  kotlin-image:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: docker/setup-buildx-action@v3
+      - id: build
+        continue-on-error: true
+        uses: docker/build-push-action@v6
+        with:
+          context: services/kotlin-compiler
+          tags: typika-kotlin-compiler:test
+          outputs: type=docker,dest=${{ runner.temp }}/kotlin-compiler.tar
+          cache-from: type=gha,scope=kotlin-compiler
+          cache-to: type=gha,mode=max,scope=kotlin-compiler
+      - if: steps.build.outcome == 'failure'
+        uses: docker/build-push-action@v6
+        with:
+          context: services/kotlin-compiler
+          tags: typika-kotlin-compiler:test
+          outputs: type=docker,dest=${{ runner.temp }}/kotlin-compiler.tar
+          cache-from: type=gha,scope=kotlin-compiler
+          cache-to: type=gha,mode=max,scope=kotlin-compiler
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kotlin-compiler-image
+          path: ${{ runner.temp }}/kotlin-compiler.tar
+          retention-days: 1
+
+  check:
+    needs: [changes, kotlin-image]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
     timeout-minutes: 45
+    env:
+      KOTLIN_COMPILER_IMAGE_LOADED: 'true'
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotlin-compiler-image
+          path: ${{ runner.temp }}
+      - run: docker load --input "$RUNNER_TEMP/kotlin-compiler.tar"
       - uses: ./.github/actions/setup
         with:
           kotlin: true
@@ -64,18 +102,47 @@ jobs:
       - run: pnpm template-check
       - run: pnpm registry:build
 
-  e2e:
+  e2e-shard:
+    needs: [changes, kotlin-image]
+    if: needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      KOTLIN_COMPILER_IMAGE_LOADED: 'true'
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - uses: actions/download-artifact@v4
+        with:
+          name: kotlin-compiler-image
+          path: ${{ runner.temp }}
+      - run: docker load --input "$RUNNER_TEMP/kotlin-compiler.tar"
+      - uses: ./.github/actions/setup
+      - run: pnpm --filter @typika/web exec playwright install --with-deps chromium webkit
+      - run: pnpm --filter @typika/web test:e2e --shard=${{ matrix.shard }}/4
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-traces-${{ matrix.shard }}
+          path: apps/web/test-results
+          retention-days: 7
+
+  e2e-production:
     needs: changes
     if: needs.changes.outputs.code == 'true'
     runs-on: ubuntu-latest
-    timeout-minutes: 60
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v5
         with:
           fetch-depth: 0
       - uses: ./.github/actions/setup
       - run: pnpm --filter @typika/web exec playwright install --with-deps chromium webkit
-      - run: pnpm --filter @typika/web test:e2e
       - run: pnpm --filter @typika/web test:e2e:production
       - name: Build the image and start it
         run: |
@@ -92,6 +159,18 @@ jobs:
       - uses: actions/upload-artifact@v4
         if: failure()
         with:
-          name: playwright-traces
+          name: playwright-traces-production
           path: apps/web/test-results
           retention-days: 7
+
+  e2e:
+    needs: [changes, e2e-shard, e2e-production]
+    if: always() && needs.changes.outputs.code == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - env:
+          RESULTS: ${{ needs.e2e-shard.result }} ${{ needs.e2e-production.result }}
+        run: |
+          echo "e2e-shard, e2e-production: $RESULTS"
+          [ "$RESULTS" = 'success success' ]
