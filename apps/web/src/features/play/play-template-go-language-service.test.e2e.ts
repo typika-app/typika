@@ -63,6 +63,27 @@ test.describe('gopls in the editor', () => {
     await expect(status(page)).toHaveText('')
   })
 
+  test('stops gopls once no Go file is open, and starts it again on the next one', async ({ page }) => {
+    await openStrategyGo(page)
+    const referencesTab = page.getByRole('tab', { name: /Références/ })
+    await expect(referencesTab).toBeVisible()
+
+    await page.getByRole('treeitem', { name: 'go.mod' }).click()
+    await tab(page, 'main.go').click({ button: 'middle' })
+
+    await expect(referencesTab).toHaveCount(0)
+
+    await page.getByRole('treeitem', { name: 'main.go' }).click()
+
+    await expect(referencesTab).toBeVisible({ timeout: GOPLS_TIMEOUT })
+    const symbol = editor(page).getByText('QuoteShipping', { exact: true }).first()
+    await expect(async () => {
+      await page.mouse.move(0, 0)
+      await symbol.hover()
+      await expect(page.getByRole('tooltip')).toBeVisible({ timeout: 1_000 })
+    }).toPass({ timeout: GOPLS_TIMEOUT })
+  })
+
   test('opens the definition of checkout.Standard clicked with Cmd or Ctrl', async ({ page }) => {
     const source = await mainSource()
     await openStrategyGo(page)

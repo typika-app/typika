@@ -910,8 +910,9 @@ solution). What remains open:
   ([0037](decisions/0037-npm-dependencies-in-the-catalogue.md)). Allowing another package means extending the ADR.
 - Frontend templates must import everything from `effect/reactivity`: jsDelivr bundles each subpath on its own, and
   two bundles do not share a registry.
-- gopls keeps running when no Go file is open, while [0036](decisions/0036-go-language-service.md) planned to stop it.
-  Kotlin still has no language service.
+- Kotlin still has no language service. gopls kept running with no Go file open, against
+  [0036](decisions/0036-go-language-service.md): the sandbox now stops it when the last Go file outside `exercises/`
+  closes, and starts it again on the next one. The embed still connects it when editing starts.
 - After #181, main's E2E showed two new failures: an editor hover over the reset dialog, addressed in #182, and the GitHub
   push E2E stuck after the OAuth return in all three attempts of one run, then green on a rerun, not explained yet. The V8 abort of the dev server (#104) has not reproduced.
 - Publication still waits for #92, so M3, M5 and M7 stay open.

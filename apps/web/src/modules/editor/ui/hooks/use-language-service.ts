@@ -11,6 +11,7 @@ import { languageServiceAtom } from '../../core/atoms/editor.atoms.ts'
 import {
   isGoSourcePath,
   isLanguageServiceInput,
+  isServedPath,
   LanguageServiceName,
 } from '../../core/domain/language-service.domain-model.ts'
 import type { FileStructureRequest } from './use-edit-files.ts'
@@ -19,14 +20,23 @@ export type LanguageServiceStatus = 'starting' | 'ready' | 'unavailable' | 'outd
 
 const offAtom = Atom.make(AsyncResult.success(undefined))
 
+export type LanguageServiceOptions = {
+  readonly isStarted?: boolean
+  readonly openPaths?: ReadonlyArray<string>
+}
+
 export const useLanguageService = (
   templateName: string,
-  { isStarted = true }: { readonly isStarted?: boolean } = {}
+  { isStarted = true, openPaths }: LanguageServiceOptions = {}
 ) => {
-  const result = useAtomValue(isStarted ? languageServiceAtom(templateName) : offAtom)
-  const session = Option.getOrUndefined(AsyncResult.value(result))
   const kind = Option.getOrUndefined(AsyncResult.value(useAtomValue(templateProjectAtom(templateName))))?.manifest
     .runtime.kind
+  const isNeeded =
+    kind !== RuntimeKind.GO ||
+    openPaths === undefined ||
+    openPaths.some((path) => isGoSourcePath(path) && isServedPath(path))
+  const result = useAtomValue(isStarted && isNeeded ? languageServiceAtom(templateName) : offAtom)
+  const session = Option.getOrUndefined(AsyncResult.value(result))
   const service = kind === RuntimeKind.GO ? LanguageServiceName.GOPLS : LanguageServiceName.TYPESCRIPT
   const isInput = (path: string) => isLanguageServiceInput(path) || isGoSourcePath(path)
   const status: LanguageServiceStatus = AsyncResult.isSuccess(result)

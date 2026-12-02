@@ -30,19 +30,24 @@ const renderLanguageService = (
   languageService: Layer.Layer<LanguageServicePort>,
   name = 'sample-ts',
   isStarted = true,
-  runtime = makeFakeRuntime().port
+  runtime = makeFakeRuntime().port,
+  openPaths: ReadonlyArray<string> = ['main.go']
 ) =>
-  renderHook((props: { readonly isStarted: boolean }) => useLanguageService(name, props), {
-    initialProps: { isStarted },
-    wrapper: makeRegistryWrapper(
-      Layer.mergeAll(
-        makeProjectTestLayer(TEMPLATES),
-        makeRuntimeTestLayer(runtime),
-        languageService,
-        makeExerciseProgressInMemory().layer
-      )
-    ),
-  })
+  renderHook(
+    (props: { readonly isStarted: boolean; readonly openPaths: ReadonlyArray<string> }) =>
+      useLanguageService(name, props),
+    {
+      initialProps: { isStarted, openPaths },
+      wrapper: makeRegistryWrapper(
+        Layer.mergeAll(
+          makeProjectTestLayer(TEMPLATES),
+          makeRuntimeTestLayer(runtime),
+          languageService,
+          makeExerciseProgressInMemory().layer
+        )
+      ),
+    }
+  )
 
 describe('useLanguageService', () => {
   it('starts nothing until it is told to', async () => {
@@ -53,7 +58,7 @@ describe('useLanguageService', () => {
     expect(result.current.status).toBe('off')
     expect(languageService.started).toHaveLength(0)
 
-    rerender({ isStarted: true })
+    rerender({ isStarted: true, openPaths: [] })
 
     await waitFor(() => expect(result.current.status).toBe('ready'))
   })
@@ -141,5 +146,47 @@ describe('useLanguageService', () => {
     expect(languageService.connected.map(({ rootUri }) => rootUri)).toEqual([LANGUAGE_SERVER_ROOT_URI])
     expect(languageService.connected[0]?.files).toMatchObject({ 'main.go': 'package main\n' })
     expect(languageService.started).toEqual([])
+  })
+
+  it('waits for a Go file to be open before it connects gopls', async () => {
+    const languageService = makeLanguageServiceInMemory()
+    const runtime = makeFakeRuntime({ languageServer: true }).port
+    const { result, rerender } = renderLanguageService(languageService.layer, 'sample-go', true, runtime, [
+      'go.mod',
+      'exercises/add-option/main.go',
+    ])
+    await new Promise((resolve) => setTimeout(resolve, 50))
+
+    expect(result.current.status).toBe('off')
+    expect(languageService.connected).toEqual([])
+
+    rerender({ isStarted: true, openPaths: ['go.mod', 'main.go'] })
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(languageService.connected).toHaveLength(1)
+  })
+
+  it('stops gopls once no Go file is open, and connects it again when one opens', async () => {
+    const languageService = makeLanguageServiceInMemory()
+    const runtime = makeFakeRuntime({ languageServer: true }).port
+    const { result, rerender } = renderLanguageService(languageService.layer, 'sample-go', true, runtime)
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+
+    rerender({ isStarted: true, openPaths: ['go.mod'] })
+
+    await waitFor(() => expect(languageService.disconnected()).toBe(1))
+    expect(result.current).toMatchObject({ session: undefined, status: 'off' })
+
+    rerender({ isStarted: true, openPaths: ['main.go'] })
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
+    expect(languageService.connected).toHaveLength(2)
+  })
+
+  it('keeps the TypeScript service running whatever files are open', async () => {
+    const languageService = makeLanguageServiceInMemory()
+    const { result } = renderLanguageService(languageService.layer, 'sample-ts', true, undefined, [])
+
+    await waitFor(() => expect(result.current.status).toBe('ready'))
   })
 })
