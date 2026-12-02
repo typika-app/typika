@@ -45,3 +45,4 @@ Statuses: `Proposed` (waiting for a spike), `Accepted`, `Superseded by NNNN`.
 | [0036](0036-go-language-service.md) | Go language service: gopls compiled to WASM | Accepted |
 | [0037](0037-npm-dependencies-in-the-catalogue.md) | npm dependencies in the catalogue: pinned, allowed by name, from the package CDN | Accepted |
 | [0038](0038-effect-frontend-library.md) | Effect frontend templates: Effect Atom from `effect`, rendered without React | Accepted |
+| [0039](0039-browser-js-preview.md) | `browser-js` preview: a page of the runtime origin writes the project's page into a `srcdoc` frame | Accepted |

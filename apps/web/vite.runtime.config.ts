@@ -19,6 +19,11 @@ export default defineConfig({
   build: {
     outDir: '../../dist/runtime',
     emptyOutDir: true,
-    rolldownOptions: { input: fileURLToPath(new URL('./src/runtime-frame/frame.html', import.meta.url)) },
+    rolldownOptions: {
+      input: {
+        frame: fileURLToPath(new URL('./src/runtime-frame/frame.html', import.meta.url)),
+        preview: fileURLToPath(new URL('./src/runtime-frame/preview.html', import.meta.url)),
+      },
+    },
   },
 })

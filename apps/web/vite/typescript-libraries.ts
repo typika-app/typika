@@ -10,6 +10,8 @@ export type TypeScriptLibraries = Readonly<Record<string, string>>
 
 const ROOT_LIB = 'es2022'
 const MODULE_ID = 'virtual:typika/typescript-libraries'
+const DOM_MODULE_ID = 'virtual:typika/typescript-dom-libraries'
+const DOM_LIBS = ['dom', 'dom.iterable', 'dom.asynciterable']
 
 const GLOBALS = `type ConsoleMethod = (...data: Array<unknown>) => void
 declare var console: {
@@ -65,9 +67,22 @@ export const collectTypeScriptLibraries = (): TypeScriptLibraries => {
   return libraries
 }
 
+export const collectTypeScriptDomLibraries = (): TypeScriptLibraries => {
+  const libraries: Record<string, string> = {}
+  for (const name of DOM_LIBS) collectLibs(name, libraries)
+  return libraries
+}
+
+const MODULES: Readonly<Record<string, () => TypeScriptLibraries>> = {
+  [MODULE_ID]: collectTypeScriptLibraries,
+  [DOM_MODULE_ID]: collectTypeScriptDomLibraries,
+}
+
 export const typescriptLibraries = (): Plugin => ({
   name: 'typika:typescript-libraries',
-  resolveId: (id) => (id === MODULE_ID ? `\0${MODULE_ID}` : undefined),
-  load: (id) =>
-    id === `\0${MODULE_ID}` ? `export default ${JSON.stringify(collectTypeScriptLibraries())}` : undefined,
+  resolveId: (id) => (id in MODULES ? `\0${id}` : undefined),
+  load: (id) => {
+    const collect = id.startsWith('\0') ? MODULES[id.slice(1)] : undefined
+    return collect === undefined ? undefined : `export default ${JSON.stringify(collect())}`
+  },
 })

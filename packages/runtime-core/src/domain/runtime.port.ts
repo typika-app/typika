@@ -28,9 +28,8 @@ export interface TestOptions {
   readonly namePattern?: string
 }
 
-export interface PreviewHandle {
-  readonly url: string
-  readonly reload: Effect.Effect<void>
+export interface PreviewPage {
+  readonly html: string
 }
 
 export type RuntimeExecutionError =
@@ -51,7 +50,7 @@ export interface RuntimeSession {
   readonly fs: RuntimeFs
   readonly run: (command: RunCommand) => Stream.Stream<ProcessOutput, RuntimeExecutionError>
   readonly test: (options: TestOptions) => Stream.Stream<TestEvent, RuntimeExecutionError>
-  readonly preview: Effect.Effect<Option.Option<PreviewHandle>>
+  readonly preview: Effect.Effect<Option.Option<PreviewPage>, RuntimeExecutionError>
   readonly check?: Effect.Effect<ReadonlyArray<Diagnostic>, RuntimeProcessError>
   readonly languageServer?: LanguageServer
 }

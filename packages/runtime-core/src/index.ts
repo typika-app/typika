@@ -24,7 +24,7 @@ export {
   type ProjectSnapshot,
 } from './domain/project.domain-model.ts'
 export type {
-  PreviewHandle,
+  PreviewPage,
   RuntimeExecutionError,
   RuntimeFs,
   RuntimeLoadProgress,

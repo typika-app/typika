@@ -62,16 +62,26 @@ export const appContentSecurityPolicy = ({
     'frame-ancestors': frameAncestors,
   })
 
+const runtimeDirectives = (packageOrigin: string) => ({
+  'default-src': ["'self'"],
+  'script-src': ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", 'blob:', packageOrigin],
+  'worker-src': ["'self'", 'blob:'],
+  'connect-src': ["'self'", packageOrigin],
+  'frame-src': ["'self'", 'blob:'],
+  'object-src': ["'none'"],
+  'base-uri': ["'none'"],
+  'frame-ancestors': ['*'],
+})
+
 export const runtimeContentSecurityPolicy = ({ packageOrigin }: { readonly packageOrigin: string }) =>
+  policy(runtimeDirectives(packageOrigin))
+
+export const previewContentSecurityPolicy = ({ packageOrigin }: { readonly packageOrigin: string }) =>
   policy({
-    'default-src': ["'self'"],
-    'script-src': ["'self'", "'unsafe-eval'", "'wasm-unsafe-eval'", 'blob:', packageOrigin],
-    'worker-src': ["'self'", 'blob:'],
-    'connect-src': ["'self'", packageOrigin],
-    'frame-src': ["'self'", 'blob:'],
-    'object-src': ["'none'"],
-    'base-uri': ["'none'"],
-    'frame-ancestors': ['*'],
+    ...runtimeDirectives(packageOrigin),
+    'script-src': ["'self'", "'unsafe-inline'", "'unsafe-eval'", 'blob:', packageOrigin],
+    'style-src': ["'self'", "'unsafe-inline'"],
+    'img-src': ["'self'", 'data:', 'blob:'],
   })
 
 const INLINE_SCRIPT = /<script(?![^>]*\ssrc=)[^>]*>([\s\S]*?)<\/script>/g

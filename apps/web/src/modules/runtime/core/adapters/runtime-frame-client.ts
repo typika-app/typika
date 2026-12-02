@@ -142,6 +142,14 @@ export const makeRuntimeFrameClient = (
     )
   ).pipe(Effect.mapError(asProcessError))
 
+  const preview = Effect.suspend(() =>
+    requestAs(nextId++, { _tag: 'Preview' }, (response) =>
+      response._tag === 'Previewed'
+        ? Option.some(response.html === undefined ? Option.none() : Option.some({ html: response.html }))
+        : Option.none()
+    )
+  ).pipe(Effect.mapError(asExecutionError))
+
   const stream = <A, E>(request: Request, schema: Schema.Codec<A, unknown>, asError: (error: RuntimeError) => E) => {
     const decodeItem = Schema.decodeUnknownOption(schema)
     return Stream.callback<A, E>((queue) =>
@@ -188,7 +196,7 @@ export const makeRuntimeFrameClient = (
     run: (command) =>
       stream({ _tag: 'Run', command: command.command, args: command.args }, ProcessOutputSchema, asExecutionError),
     test: (options) => stream({ _tag: 'Test', ...options }, TestEventSchema, asExecutionError),
-    preview: Effect.succeed(Option.none()),
+    preview,
     ...(canCheck ? { check } : {}),
     ...(languageServerRootUri === undefined
       ? {}

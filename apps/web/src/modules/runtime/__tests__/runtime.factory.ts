@@ -144,7 +144,13 @@ export const makeFakeRuntime = ({
             durationMs: 1,
           }
         ),
-      preview: Effect.succeed(Option.none()),
+      preview: Effect.suspend(() => {
+        const html = files.get(projectPath('index.html'))
+        if (html === undefined) return Effect.succeed(Option.none())
+        if (textOf(html) === 'syntax error')
+          return Effect.fail(new RuntimeCompileError({ diagnostics: [LOCATED_DIAGNOSTIC] }))
+        return Effect.succeed(Option.some({ html: textOf(html) }))
+      }),
       ...(languageServer ? { languageServer: makeEchoLanguageServer(journal) } : {}),
       ...(canCheck
         ? {

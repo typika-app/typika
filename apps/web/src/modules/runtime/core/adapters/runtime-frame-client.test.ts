@@ -141,6 +141,28 @@ describe('runtime frame channel', () => {
     expect(await checkedBy(false)).toBeUndefined()
   })
 
+  it('previews the page of the session in the frame', async () => {
+    const { run } = withSession(
+      (session) => session.preview,
+      projectFixture({ 'index.html': '<main id="cart"></main>' })
+    )
+    expect(await run).toEqual(Option.some({ html: '<main id="cart"></main>' }))
+  })
+
+  it('has no preview when the session in the frame has no page', async () => {
+    expect(await withSession((session) => session.preview).run).toEqual(Option.none())
+  })
+
+  it('fails the preview with the diagnostics of the page', async () => {
+    const { client } = connect()
+    const exit = await Effect.runPromiseExit(
+      Effect.scoped(
+        Effect.flatMap(client.boot(projectFixture({ 'index.html': 'syntax error' })), (session) => session.preview)
+      )
+    )
+    expect(errorOf(exit)).toMatchObject({ _tag: 'RuntimeCompileError', diagnostics: [LOCATED_DIAGNOSTIC] })
+  })
+
   it('boots a session in the frame and runs the entry', async () => {
     const { run } = withSession((session) => Stream.runCollect(session.run({ command: 'src/main.ts', args: [] })))
 

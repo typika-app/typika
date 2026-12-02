@@ -18,6 +18,7 @@ import {
 const TSCONFIG = 'tsconfig.json'
 const ROOT_LIB = 'lib.es2022.d.ts'
 const GLOBALS = '/typika-globals.d.ts'
+const DOM_LIBS = new Set(['lib.dom.d.ts', 'lib.dom.iterable.d.ts', 'lib.dom.asynciterable.d.ts'])
 
 const DEFAULT_OPTIONS: ts.CompilerOptions = {
   target: ts.ScriptTarget.ES2022,
@@ -70,8 +71,12 @@ const compilerOptionsOf = (tsconfig: string | undefined): ts.CompilerOptions => 
     typeof json === 'object' && json !== null && 'compilerOptions' in json ? json.compilerOptions : undefined
   const options =
     compilerOptions === undefined ? DEFAULT_OPTIONS : ts.convertCompilerOptionsFromJson(compilerOptions, '/').options
-  return { ...options, allowJs: true, lib: [ROOT_LIB], types: [], noEmit: true }
+  const dom = (options.lib ?? []).filter((lib) => DOM_LIBS.has(lib))
+  return { ...options, allowJs: true, lib: [ROOT_LIB, ...dom], types: [], noEmit: true }
 }
+
+export const wantsDomLibraries = (tsconfig: string | undefined) =>
+  (compilerOptionsOf(tsconfig).lib ?? []).some((lib) => DOM_LIBS.has(lib))
 
 const toDiagnostic = (diagnostic: ts.Diagnostic): EditorDiagnostic | undefined =>
   diagnostic.start === undefined
@@ -136,11 +141,14 @@ export const makeTypeScriptProject = ({
     const fsMap = new Map(Object.entries({ ...libraries, ...added }))
     for (const [path, content] of Object.entries(current)) fsMap.set(absolute(path), content)
     const roots = Object.keys(current).filter(isAnalyzedPath).map(absolute)
+    const requested = compilerOptionsOf(current[TSCONFIG])
+    const options = { ...requested, lib: (requested.lib ?? []).filter((lib) => fsMap.has(`/${lib}`)) }
+    const hasDom = options.lib.some((lib) => DOM_LIBS.has(lib))
     environment = createVirtualTypeScriptEnvironment(
       withDirectories(createSystem(fsMap), fsMap),
-      [...roots, GLOBALS],
+      hasDom ? roots : [...roots, GLOBALS],
       ts,
-      compilerOptionsOf(current[TSCONFIG])
+      options
     )
   }
 

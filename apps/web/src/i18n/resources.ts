@@ -482,6 +482,15 @@ export const resources = {
       retry: 'Retry',
       stop: 'Stop',
       panels: { console: 'Console', tests: 'Tests', problems: 'Problems', references: 'References' },
+      preview: {
+        label: 'Preview',
+        frame: 'Preview of index.html',
+        refresh: 'Refresh',
+        empty: 'Run the project to show its page.',
+        loading: 'Building the page…',
+        compileFailed: 'The script of the page does not compile: see the Problems tab.',
+        failed: 'The page could not be built: {{message}}',
+      },
       console: {
         label: 'Console',
         empty: 'Click “Run” to see the output of the program.',
@@ -1014,6 +1023,15 @@ export const resources = {
       retry: 'Réessayer',
       stop: 'Arrêter',
       panels: { console: 'Console', tests: 'Tests', problems: 'Problèmes', references: 'Références' },
+      preview: {
+        label: 'Aperçu',
+        frame: 'Aperçu de index.html',
+        refresh: 'Actualiser',
+        empty: 'Exécutez le projet pour afficher sa page.',
+        loading: 'Construction de la page…',
+        compileFailed: 'Le script de la page ne compile pas : voir l’onglet Problèmes.',
+        failed: 'La page n’a pas pu être construite : {{message}}',
+      },
       console: {
         label: 'Console',
         empty: 'Lancez « Exécuter » pour voir la sortie du programme.',
