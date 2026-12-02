@@ -11,13 +11,14 @@ import {
 } from '../../domain/language-service.domain-model.ts'
 import { cachedFetchText } from '../package-types/cached-fetch-text.ts'
 import { loadPackageTypes, packageTypeRequestsOf } from '../package-types/package-types.ts'
-import { makeTypeScriptProject } from './typescript-project.ts'
+import { makeTypeScriptProject, wantsDomLibraries } from './typescript-project.ts'
 
 const OPEN_TYPES_WAIT_MS = 10_000
 
 let project: TypeScriptProject | undefined
 let files: Record<string, string> = {}
 let requested = new Set<string>()
+let domLoaded = false
 
 const fileUrlTemplate = Effect.runPromise(
   fetchPublicConfig('/config.json').pipe(
@@ -45,18 +46,30 @@ const loadMissingTypes = async () => {
   opened().addLibraries(types)
 }
 
+const loadDomLibraries = async () => {
+  if (domLoaded || !wantsDomLibraries(files['tsconfig.json'])) return
+  domLoaded = true
+  const { default: dom } = await import('virtual:typika/typescript-dom-libraries')
+  opened().addLibraries(dom)
+}
+
 const isTypeSource = (path: string) => path === 'package.json' || isAnalyzedPath(path)
 
 const api = {
   open: async (next: LanguageServiceFiles) => {
     files = { ...next }
     requested = new Set()
+    domLoaded = false
     project = makeTypeScriptProject({ libraries, files: next })
-    await Promise.race([loadMissingTypes(), new Promise((resolve) => setTimeout(resolve, OPEN_TYPES_WAIT_MS))])
+    await Promise.race([
+      Promise.all([loadDomLibraries(), loadMissingTypes()]),
+      new Promise((resolve) => setTimeout(resolve, OPEN_TYPES_WAIT_MS)),
+    ])
   },
   updateFile: async (path: string, content: string) => {
     files[path] = content
     opened().updateFile(path, content)
+    if (path === 'tsconfig.json') await loadDomLibraries()
     if (isTypeSource(path)) await loadMissingTypes()
   },
   removeFile: (path: string) => {

@@ -40,8 +40,11 @@ kotlin-compiler service: compiles untrusted code. Does not run the compiled code
   `<iframe sandbox="allow-scripts allow-same-origin" allow="cross-origin-isolated">`. `allow-same-origin` is safe
   here since the origin of the frame is different from the app origin; it is required by the Service Worker and the
   asset cache.
-- The preview of a template is an iframe nested in the runtime frame, with `sandbox="allow-scripts allow-forms
-  allow-modals"`.
+- The preview of a template is an iframe nested in `/runtime/preview.html`, a page of the runtime origin that the
+  app frames like the runtime frame, with `sandbox="allow-scripts allow-forms allow-modals"` and a `srcdoc`
+  ([0039](../decisions/0039-browser-js-preview.md)). The page of the project therefore runs with an opaque origin.
+  `/runtime/preview.html` accepts messages from the app origin only, and its policy adds `'unsafe-inline'` for
+  scripts and styles, which the `srcdoc` inherits; the runtime frame keeps the policy below.
 - The runtime frame **never** receives the GitHub token, nor the content of projects other than the one that runs.
 
 ### 2.2 App ↔ runtime channel

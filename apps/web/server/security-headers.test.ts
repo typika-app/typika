@@ -5,6 +5,7 @@ import {
   appHeaders,
   inlineScriptHashes,
   isIsolatedPath,
+  previewContentSecurityPolicy,
   runtimeContentSecurityPolicy,
 } from './security-headers.ts'
 
@@ -94,6 +95,21 @@ describe('runtimeContentSecurityPolicy', () => {
     expect(policy).toContain("connect-src 'self' https://cdn.example.com;")
     expect(policy).toMatch(/script-src [^;]*'wasm-unsafe-eval'[^;]*blob: https:\/\/cdn\.example\.com;/)
     expect(policy).toContain('frame-ancestors *')
+  })
+})
+
+describe('previewContentSecurityPolicy', () => {
+  it('lets the page of a project run its inline bundle and styles, and load packages from the CDN', () => {
+    const policy = previewContentSecurityPolicy({ packageOrigin: 'https://cdn.example.com' })
+
+    expect(policy).toMatch(/script-src [^;]*'unsafe-inline'[^;]*https:\/\/cdn\.example\.com;/)
+    expect(policy).toContain("style-src 'self' 'unsafe-inline';")
+    expect(policy).toContain("connect-src 'self' https://cdn.example.com;")
+    expect(policy).toContain('frame-ancestors *')
+  })
+
+  it('keeps inline code out of the runtime frame', () => {
+    expect(runtimeContentSecurityPolicy({ packageOrigin: 'https://cdn.example.com' })).not.toContain("'unsafe-inline'")
   })
 })
 

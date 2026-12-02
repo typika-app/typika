@@ -37,6 +37,7 @@ beforeAll(async () => {
     'client/registry/artifacts/kotlin/0123.json': '{"_tag":"Failed","diagnostics":[]}',
     'client/registry/gh/typika-app/templates@0123456789ab/strategy/ts/typika.toml': 'name = "strategy-ts"',
     'runtime/frame.html': '<!doctype html>',
+    'runtime/preview.html': '<!doctype html>',
     'runtime/assets/esbuild-abc.wasm': 'wasm',
     'runtime/assets/go/0123/compile.wasm': 'compile',
     'runtime/assets/go/0123/compile.wasm.br': 'brotli',
@@ -269,6 +270,17 @@ describe('makeRequestHandler on the runtime origin', () => {
     expect(response.headers.get('cross-origin-embedder-policy')).toBe('require-corp')
     expect(response.headers.get('referrer-policy')).toBe('no-referrer')
     expect(response.headers.get('content-security-policy')).toContain("connect-src 'self' https://esm.example.com;")
+  })
+
+  it('serves the preview page with the policy that lets a project page run inline code', async () => {
+    const response = await get(`${RUNTIME}/runtime/preview.html`)
+
+    expect(response.status).toBe(200)
+    expect(response.headers.get('cross-origin-embedder-policy')).toBe('require-corp')
+    expect(response.headers.get('content-security-policy')).toContain("style-src 'self' 'unsafe-inline';")
+    expect((await get(`${RUNTIME}/runtime/frame.html`)).headers.get('content-security-policy')).not.toContain(
+      "'unsafe-inline'"
+    )
   })
 
   it('serves WebAssembly with its media type', async () => {
