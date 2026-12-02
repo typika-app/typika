@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-async-state-base-ts"
+title = "Async state base: an order page with loading flags"
+summary = "An order status page that keeps loading, error and order in fields next to each other, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["oop", "reactive"]
+topic = ["fundamental/async-state"]
+level = "intermediate"
+useCase = ["frontend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]

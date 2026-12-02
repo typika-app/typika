@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Order status</title>
+    <style>
+      body {
+        font-family: system-ui, sans-serif;
+        max-width: 36rem;
+        margin: 1.5rem auto;
+        padding: 0 1rem;
+        color: #1f2328;
+      }
+      dl {
+        display: grid;
+        grid-template-columns: max-content 1fr;
+        gap: 0.25rem 1rem;
+      }
+      dd {
+        margin: 0;
+      }
+      .stage {
+        font-weight: 600;
+        text-transform: capitalize;
+      }
+      .loading,
+      .refreshing {
+        color: #59636e;
+      }
+      .failed {
+        padding: 0.5rem 0.75rem;
+        background: #fbeaea;
+        border-radius: 0.375rem;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>The tea shop</h1>
+    <main id="order"></main>
+    <script type="module" src="./src/page/page.ts"></script>
+  </body>
+</html>

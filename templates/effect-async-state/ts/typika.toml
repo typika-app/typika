@@ -1,0 +1,48 @@
+schema = 1
+name = "effect-async-state-ts"
+title = "Async state with Effect: an order status page"
+summary = "Load an order into an atom built from an Effect, and let the page read one AsyncResult instead of loading, error and data flags."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+keywords = ["loading", "fetch", "spinner", "request", "race"]
+
+[facets]
+language = "typescript"
+library = ["effect"]
+paradigm = ["functional", "reactive"]
+topic = ["fundamental/async-state"]
+level = "intermediate"
+useCase = ["frontend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
+
+[tour]
+steps = [
+  "tour/01-overview.md",
+  "tour/02-loading-flags.md",
+  "tour/03-effect-atom.md",
+  "tour/04-async-result.md",
+  "tour/05-refresh.md",
+  "tour/06-trade-offs.md",
+]
+
+[base]
+template = "github:typika-app/templates/effect-async-state-base/ts"
+focus = ["src/order/**", "src/open-order-status.ts"]
+
+[[exercises]]
+name = "keep-order-while-refreshing"
+kind = "refactor"
+title = "Keep the order on screen while it refreshes"
+from = "base"
+solutionFrom = "self"
+failing = ["tests/refreshing.test.ts"]
+hints = ["hint-1.md", "hint-2.md"]
