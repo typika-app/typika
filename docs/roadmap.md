@@ -897,6 +897,25 @@ the topics `fundamental/derived-state` and `fundamental/async-state` enter the v
 `play-template-effect-frontend` runs in Chromium and WebKit: the cart derives its totals in the preview, the order
 page shows the next stage on refresh, and the promo code exercise turns its 4 target tests green.
 
+Review (2026-12-02): M9 is delivered, and this review also covers M8, which had none. On a backend Effect template, in
+Chromium and WebKit, the hover shows `Effect<A, E, R>` and removing a `Layer` reports the missing service before Run
+(`play-template-effect`); `template-check` validates the exercises. The index has 91 entries, all `healthy`, 13 of them
+Effect: seven templates and six bases. M8's criterion holds on `strategy-go` in Chromium and WebKit
+(`play-template-go-language-service`). GitHub CI runs on every PR in about 16 minutes (#177 to #180), and three flaky
+E2E were fixed and replayed without retries (#181): the Kotlin embed (a worker dependency Vite found late), the gopls
+completion (a test timeout below gopls's) and the production health probe (a test run interrupted by the applied
+solution). What remains open:
+
+- Only `effect` may be imported, at an exact version, and its types and modules come from jsDelivr
+  ([0037](decisions/0037-npm-dependencies-in-the-catalogue.md)). Allowing another package means extending the ADR.
+- Frontend templates must import everything from `effect/reactivity`: jsDelivr bundles each subpath on its own, and
+  two bundles do not share a registry.
+- gopls keeps running when no Go file is open, while [0036](decisions/0036-go-language-service.md) planned to stop it.
+  Kotlin still has no language service.
+- After #181, main's E2E showed two new failures: an editor hover over the reset dialog, addressed in #182, and the GitHub
+  push E2E stuck after the OAuth return in all three attempts of one run, then green on a rerun, not explained yet. The V8 abort of the dev server (#104) has not reproduced.
+- Publication still waits for #92, so M3, M5 and M7 stay open.
+
 ---
 
 ## After M7 (not planned)
