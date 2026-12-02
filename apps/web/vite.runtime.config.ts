@@ -16,6 +16,9 @@ export default defineConfig({
   server: { host: '127.0.0.1', port: 3001, strictPort: true, hmr: false },
   plugins: [runtimeHeaders(), runtimeConfigEndpoint(), goAssetsPlugin()],
   worker: { format: 'es' },
+  optimizeDeps: {
+    entries: ['*.html', fileURLToPath(new URL('../../packages/*/src/*-worker/*.worker.ts', import.meta.url))],
+  },
   build: {
     outDir: '../../dist/runtime',
     emptyOutDir: true,
