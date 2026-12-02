@@ -1,0 +1,4 @@
+ref = "github:typika-app/templates/effect-parse-dont-validate-base/ts@807f04899e7f"
+maintainers = ["github:grintzdel"]
+category = "official"
+added = 2026-12-02

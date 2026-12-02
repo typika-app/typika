@@ -872,6 +872,11 @@ since an Effect template has no variant and stands next to the plain one; the fu
 `placeOrder` shows `Effect<OrderId, never, OrderRepository | Notifier>`, and removing `SmtpMailer` from the layers
 reports that `Notifier` is missing, before any run.
 
+Status (2026-12-02): slice 3 waves (b) and (c) delivered. `effect-parse-dont-validate-ts`, `effect-retry-ts` and
+`effect-hexagonal-ts`, with the two new bases, are in the index, pinned on `807f04899e7f`, and healthy;
+`effect-hexagonal-ts` builds on the `naive-crud-ts` base. The topics `fundamental/parse-dont-validate` and
+`fundamental/retry` enter the vocabulary. Slice 3 is done.
+
 Plan of slice 4 (2026-12-02): the library is Effect Atom from `effect`, rendered without React
 ([0038](decisions/0038-effect-frontend-library.md)). Effect UI has no package and its repository is archived; the atoms
 of `effect/reactivity` need no package beyond `effect`. The slice has four PRs, one per wave, in order. (a)

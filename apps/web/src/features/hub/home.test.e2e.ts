@@ -17,8 +17,13 @@ test.describe('home', () => {
     ).toHaveAttribute('href', '/templates/hexagonal-ts')
     await expect(page.getByRole('region', { name: 'Principes SOLID' }).getByRole('listitem')).toHaveCount(6)
     const fundamentals = page.getByRole('region', { name: 'Fondamentaux' })
-    await expect(fundamentals.getByRole('listitem')).toHaveCount(2)
-    await expect(fundamentals.getByRole('link')).toContainText(['TypeScriptJavaScriptGo', 'Typed errors avec Effect'])
+    await expect(fundamentals.getByRole('listitem')).toHaveCount(4)
+    await expect(fundamentals.getByRole('link')).toContainText([
+      'TypeScriptJavaScriptGo',
+      'Typed errors avec Effect',
+      "Parse, don't validate avec Effect",
+      'Retry and timeout avec Effect',
+    ])
     await expect(page.locator('a[href*="-base-"]')).toHaveCount(0)
   })
 
@@ -28,7 +33,7 @@ test.describe('home', () => {
     await page.getByRole('region', { name: 'Architecture' }).getByRole('link', { name: 'Tout voir' }).click()
 
     await expect(page).toHaveURL('/templates?topic=architecture')
-    await expect(page.getByRole('list', { name: 'Templates' }).getByRole('listitem')).toHaveCount(13)
+    await expect(page.getByRole('list', { name: 'Templates' }).getByRole('listitem')).toHaveCount(14)
   })
 
   test('opens the template page of a concept', async ({ page }) => {
