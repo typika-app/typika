@@ -15,6 +15,7 @@ export default defineConfig(({ command }) => ({
   preview: { host: '127.0.0.1' },
   ssr: command === 'build' ? { noExternal: true } : {},
   worker: { format: 'es', plugins: () => [typescriptLibraries()] },
+  optimizeDeps: { include: ['@typescript/vfs', 'typescript-6'] },
   plugins: [
     appHeaders(),
     kotlinCompilerRelay(),
