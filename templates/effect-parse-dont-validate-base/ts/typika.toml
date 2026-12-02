@@ -1,0 +1,24 @@
+schema = 1
+name = "effect-parse-dont-validate-base-ts"
+title = "Parse, don't validate base: checking an order by hand"
+summary = "An order endpoint that checks its JSON field by field with typeof, then casts it, before Effect."
+license = "MIT-0"
+authors = ["github:grintzdel"]
+role = "base"
+
+[facets]
+language = "typescript"
+paradigm = ["functional"]
+topic = ["fundamental/parse-dont-validate"]
+level = "intermediate"
+useCase = ["backend"]
+
+[runtime]
+kind = "browser-js"
+entry = "src/main.ts"
+
+[commands]
+test = "vitest"
+
+[tests]
+include = ["tests/**/*.test.ts"]
