@@ -32,6 +32,7 @@ export const hardenedRunArgs = (env: Record<string, string> = {}): Array<string>
 ]
 
 export const buildKotlinCompilerImage = () => {
+  if (process.env.KOTLIN_COMPILER_IMAGE_LOADED === 'true') return
   docker('build', '--quiet', '--tag', image, serviceDir)
 }
 

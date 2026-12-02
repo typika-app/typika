@@ -305,9 +305,12 @@ Required cross-cutting tests:
 - **Types**: `tsc --noEmit` per package through Turborepo.
 - **CI (GitHub Actions)**, on each PR and each push to `main` that touch something other than the documentation
   (`.github/workflows/ci.yml`):
-  a `check` job (lint, format, `turbo run typecheck test`, `template-check`, `registry:build`, with Go, Gradle and the
-  Kotlin service) and an `e2e` job (dev E2E, production E2E, then `docker build` and the production E2E without the
-  test registry against the image). The `.github/actions/setup` action installs the common tooling.
+  a `kotlin-image` job builds the Kotlin service image once, with its layers in the GitHub Actions cache and one retry,
+  and hands it to the other jobs as an artifact. A `check` job runs lint, format, `turbo run typecheck test`,
+  `template-check` and `registry:build`, with Go, Gradle and the Kotlin service. Four `e2e-shard` jobs split the dev
+  E2E with `--shard`, and an `e2e-production` job runs the production E2E, then `docker build` and the production E2E
+  without the test registry against the image. The required `e2e` check passes when all of them pass. The
+  `.github/actions/setup` action installs the common tooling.
 - **Dependencies**: lockfile required, Renovate (`renovate.json`) and seven days before adopting a new
   version ([security §5](./security.md)).
 - **Publishing**: `cli` and `test-runner` published on npm with provenance; package names under the
