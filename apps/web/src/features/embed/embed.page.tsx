@@ -18,6 +18,7 @@ import { TemplateLoadError } from '../../modules/project/ui/components/TemplateL
 import { WorkbenchSkeleton } from '../../modules/project/ui/components/WorkbenchSkeleton.tsx'
 import { useTemplateProject } from '../../modules/project/ui/hooks/use-template-project.ts'
 import { OutputPanels, type OutputPanel } from '../../modules/runtime/ui/components/OutputPanels.tsx'
+import { PreviewPanel } from '../../modules/runtime/ui/components/PreviewPanel.tsx'
 import { RunToolbar } from '../../modules/runtime/ui/components/RunToolbar.tsx'
 import { anchorOf } from '../../modules/tour/core/domain/tour.domain-model.ts'
 import { Toolbar } from '../../ui/Toolbar.tsx'
@@ -32,7 +33,7 @@ export const EmbedPage = ({ templateName, options }: EmbedPageProps) => {
   const projectKey = embedProjectKeyOf(templateName)
   const project = useTemplateProject(projectKey)
   const { template, failure } = project
-  const runtime = useEmbedRuntime(projectKey, options, template?.runtime)
+  const runtime = useEmbedRuntime(projectKey, options, template?.runtime, template?.files.has('index.html'))
   const host = useEmbedHost({ options, isLoaded: template !== undefined, testRun: runtime.testRun })
   const openHref = useEmbedOpenLink(projectKey, template, runtime.editedFiles)
   const [isEditing, setEditing] = useState(false)
@@ -71,7 +72,7 @@ export const EmbedPage = ({ templateName, options }: EmbedPageProps) => {
             isRunning={runtime.isRunning}
             isTesting={runtime.isTesting}
             onRun={() => {
-              setPanel('console')
+              if (!runtime.showsPage) setPanel('console')
               runtime.handleRun()
             }}
             onTest={() => {
@@ -100,7 +101,15 @@ export const EmbedPage = ({ templateName, options }: EmbedPageProps) => {
         />
       }
       bottom={
-        options.panel === EmbedPanel.NONE ? null : (
+        runtime.showsPage ? (
+          <PreviewPanel
+            preview={runtime.preview.preview}
+            isLoading={runtime.preview.isLoading}
+            hasDiagnostics={runtime.preview.diagnostics.length > 0}
+            failure={runtime.preview.failure}
+            onRefresh={runtime.handleRun}
+          />
+        ) : options.panel === EmbedPanel.NONE ? null : (
           <OutputPanels active={panel} onActiveChange={setPanel} console={runtime.console} testRun={runtime.testRun} />
         )
       }

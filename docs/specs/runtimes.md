@@ -43,7 +43,7 @@ export interface RuntimeSession {
   readonly fs: RuntimeFs
   readonly run: (command: RunCommand) => Stream.Stream<ProcessOutput, RuntimeExecutionError>
   readonly test: (options: TestOptions) => Stream.Stream<TestEvent, RuntimeExecutionError>
-  readonly preview: Effect.Effect<Option.Option<PreviewHandle>>
+  readonly preview: Effect.Effect<Option.Option<PreviewPage>, RuntimeExecutionError>
   readonly check?: Effect.Effect<ReadonlyArray<Diagnostic>, RuntimeProcessError>
   readonly languageServer?: LanguageServer
 }
@@ -87,7 +87,9 @@ Design points:
   indicator ([R3](../spikes.md)). `boot` calls it if needed; the UI can call it ahead of time (preloading on hover of
   the "Open in the sandbox" button).
 - **`run` and `test` return `Stream`s.** Interrupting the consumer fiber interrupts the process (§4).
-- **`preview`** returns `Option.none()` for the runtimes without a preview (`go`, `kotlin` in V1).
+- **`preview`** builds the page of the project, with its script inline, or returns `Option.none()` when there is none:
+  a project without `index.html`, and the runtimes without a preview (`go`, `kotlin` in V1)
+  ([0039](../decisions/0039-browser-js-preview.md)).
 - **`RuntimeRegistry`** resolves a `kind` to a `RuntimePort` through a dynamic import: the code of a runtime is only
   loaded if a template in that language is opened. `makeRuntimeRegistry(loaders)` builds it from one import per
   `kind`; a `kind` without an import gives `RuntimeUnsupportedError`, an import that fails gives `RuntimeAssetLoadError`
@@ -130,9 +132,8 @@ export const ProcessOutputSchema = Schema.Union([
 ])
 export type ProcessOutput = typeof ProcessOutputSchema.Type
 
-export interface PreviewHandle {
-  readonly url: string
-  readonly reload: Effect.Effect<void>
+export interface PreviewPage {
+  readonly html: string
 }
 ```
 
@@ -305,7 +306,7 @@ Idle ──────────▶ Loaded ──────────▶ 
 - **Watchdog.** Each `run` / `test` has a timeout (§8). When it is exceeded, the session interrupts and emits
   `RuntimeTimeoutError`.
 - **Worker crash** (WASM error, out of memory): `RuntimeProcessError`, the worker is recreated on the next call.
-- **Scope closing**: `acquireRelease` terminates all the workers and revokes the preview URLs.
+- **Scope closing**: `acquireRelease` terminates all the workers.
 
 ## 5. Lazy loading and cache
 
@@ -341,9 +342,10 @@ logic.
    per test file**: each file has its own modules, like the default isolation of Vitest. The execution worker
    embeds `@typika/test-runner`; in the bundles, `vitest` is a module that reads the runner API back from the
    worker global. The runner emits `TestEvent`s directly.
-4. Preview: if the template has an `index.html`, the bundle is served in a preview iframe on the runtime origin by
-   the Service Worker. No DOM in the workers: a template that needs the DOM goes through the preview. Not yet
-   implemented: `preview` returns `Option.none()` as long as no template of the catalogue needs it.
+4. Preview: if the project has an `index.html` at its root, `preview` bundles the module script it names and puts the
+   bundle inline in its place. The app shows that page in `/runtime/preview.html`, which writes it into a sandboxed
+   `srcdoc` frame ([0039](../decisions/0039-browser-js-preview.md)). No DOM in the workers: a project that needs the DOM
+   goes through the preview, and Run shows it instead of running the entry.
 
 **`run`**
 

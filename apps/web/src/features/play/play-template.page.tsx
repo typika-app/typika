@@ -53,9 +53,11 @@ import { usePushRepository } from '../../modules/project/ui/hooks/use-push-repos
 import { useShareLink } from '../../modules/project/ui/hooks/use-share-link.ts'
 import { useTemplateProject } from '../../modules/project/ui/hooks/use-template-project.ts'
 import { OutputPanels, type OutputPanel } from '../../modules/runtime/ui/components/OutputPanels.tsx'
+import { PreviewPanel } from '../../modules/runtime/ui/components/PreviewPanel.tsx'
 import { RunToolbar } from '../../modules/runtime/ui/components/RunToolbar.tsx'
 import { useDeleteProjectFiles } from '../../modules/runtime/ui/hooks/use-delete-project-files.ts'
 import { useLiveCheck } from '../../modules/runtime/ui/hooks/use-live-check.ts'
+import { useProjectPreview } from '../../modules/runtime/ui/hooks/use-project-preview.ts'
 import { useSandboxRuntime } from '../../modules/runtime/ui/hooks/use-sandbox-runtime.ts'
 import { useWriteProjectFiles } from '../../modules/runtime/ui/hooks/use-write-project-files.ts'
 import { anchorOf, filesOfStep } from '../../modules/tour/core/domain/tour.domain-model.ts'
@@ -66,7 +68,9 @@ import { SidePanel } from '../../ui/SidePanel.tsx'
 import { Toolbar } from '../../ui/Toolbar.tsx'
 import { WorkbenchLayout } from '../../ui/WorkbenchLayout.tsx'
 
-type SideTab = 'tour' | 'diff' | 'exercise'
+type SideTab = 'tour' | 'preview' | 'diff' | 'exercise'
+
+const PAGE_PATH = 'index.html'
 
 const NO_FILES: ReadonlyMap<string, string> = new Map()
 const NO_DIAGNOSTICS: ReadonlyArray<Diagnostic> = []
@@ -89,7 +93,7 @@ export type PlayTemplatePageProps = {
 }
 
 export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageProps) => {
-  const { t } = useTranslation(['editor', 'tour', 'diff', 'exercise'])
+  const { t } = useTranslation(['editor', 'tour', 'diff', 'exercise', 'runtime'])
   const languageMenu = useLanguageMenu()
   const project = useTemplateProject(projectKey)
   const languageService = useLanguageService(projectKey)
@@ -107,7 +111,9 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
   })
   const runtime = useSandboxRuntime(projectKey, edits.commitPending)
   const liveCheck = useLiveCheck(projectKey, edits.editedFiles, edits.commitPending)
-  const buildDiagnostics = liveCheck.diagnostics ?? runtime.diagnostics
+  const preview = useProjectPreview(projectKey, edits.commitPending)
+  const buildDiagnostics =
+    liveCheck.diagnostics ?? (preview.diagnostics.length > 0 ? preview.diagnostics : runtime.diagnostics)
   const [panel, setPanel] = useState<OutputPanel>('console')
   const [sideTab, setSideTab] = useState<SideTab | undefined>(initialPanel)
   const [isSolutionShown, setSolutionShown] = useState(false)
@@ -120,6 +126,7 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
   const pushing = usePushRepository(projectKey)
   const exporting = useExportProject(projectKey)
   const currentFiles = edits.filesOf(template?.files ?? NO_FILES)
+  const hasPage = currentFiles.has(PAGE_PATH)
   const latestFiles = () => new Map([...currentFiles, ...edits.commitPending()])
   const diff = useDiff({
     templateFiles: template?.templateFiles ?? NO_FILES,
@@ -224,9 +231,14 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
               status={runtime.status}
               bootError={runtime.bootError}
               download={runtime.download}
-              isRunning={runtime.isRunning}
+              isRunning={runtime.isRunning || preview.isLoading}
               isTesting={runtime.isTesting}
               onRun={() => {
+                if (hasPage) {
+                  setSideTab('preview')
+                  preview.handleRefresh()
+                  return
+                }
                 setPanel('console')
                 runtime.handleRun()
               }}
@@ -406,6 +418,23 @@ export const PlayTemplatePage = ({ projectKey, initialPanel }: PlayTemplatePageP
                     ),
                   },
                 ]),
+            ...(hasPage
+              ? [
+                  {
+                    value: 'preview' as const,
+                    label: t('runtime:preview.label'),
+                    content: (
+                      <PreviewPanel
+                        preview={preview.preview}
+                        isLoading={preview.isLoading}
+                        hasDiagnostics={preview.diagnostics.length > 0}
+                        failure={preview.failure}
+                        onRefresh={preview.handleRefresh}
+                      />
+                    ),
+                  },
+                ]
+              : []),
             {
               value: 'diff' as const,
               label: t('diff:label'),

@@ -212,8 +212,40 @@ describe('browser-js runtime', () => {
     expect(Exit.isFailure(result.runExit) && Cause.hasInterrupts(result.runExit.cause)).toBe(true)
   })
 
-  it('has no preview', async () => {
+  it('has no preview without an index.html', async () => {
     const preview = await withSession({}, (session) => session.preview)
     expect(Option.isNone(preview)).toBe(true)
+  })
+
+  it('previews the index.html with its module script bundled inline', async () => {
+    const preview = await withSession(
+      {
+        'index.html': '<main id="cart"></main><script type="module" src="./src/page.ts"></script>',
+        'src/page.ts': `import { total } from './total.ts'\ndocument.getElementById('cart')!.textContent = String(total)\n`,
+        'src/total.ts': 'export const total: number = 41 + 1\n',
+      },
+      (session) => session.preview
+    )
+    const html = Option.getOrThrow(preview).html
+    expect(html).toContain('<main id="cart"></main><script type="module">')
+    expect(html).toContain('41 + 1')
+    expect(html).not.toContain('src="./src/page.ts"')
+  })
+
+  it('fails the preview with the diagnostics of its module script', async () => {
+    const exit = await Effect.runPromiseExit(
+      Effect.scoped(
+        Effect.flatMap(
+          runtime.boot(
+            projectFixture({
+              'index.html': '<script type="module" src="./src/page.ts"></script>',
+              'src/page.ts': 'const = ;\n',
+            })
+          ),
+          (session) => session.preview
+        )
+      )
+    )
+    expect(Exit.isFailure(exit) && Cause.squash(exit.cause)).toBeInstanceOf(RuntimeCompileError)
   })
 })

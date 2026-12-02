@@ -30,6 +30,7 @@ import {
   type ExecutionWorkerInput,
   type ExecutionWorkerOutput,
 } from '../domain/worker-protocol.domain-model.ts'
+import { inlinePreviewEntry, PREVIEW_DOCUMENT, previewEntry } from '../preview-page/preview-page.ts'
 import { selectTestFiles } from '../select-test-files/select-test-files.ts'
 import { startBuildClient } from './build-client.ts'
 
@@ -158,7 +159,15 @@ export const makeBrowserJsRuntime = (options: BrowserJsRuntimeOptions): RuntimeP
               )
             ),
         },
-        preview: Effect.succeed(Option.none()),
+        preview: Effect.gen(function* () {
+          const html = fs.files().get(PREVIEW_DOCUMENT)
+          if (typeof html !== 'string') return Option.none()
+          const entry = previewEntry(html)
+          if (entry === undefined) return Option.some({ html })
+          const result = yield* bundleFiles({ _tag: 'Run', entry })
+          if (result._tag === 'Failed') return yield* new RuntimeCompileError({ diagnostics: result.diagnostics })
+          return Option.some({ html: inlinePreviewEntry(html, result.modules[0]?.code ?? '') })
+        }),
         run: (command) =>
           execute<ProcessOutput>(runTimeoutMs, (queue) =>
             Effect.gen(function* () {

@@ -9,6 +9,7 @@ import type { FileWrite } from '../domain/file-write.domain-model.ts'
 import { checkProjectProgram } from '../programs/check-project/check-project.program.ts'
 import { deleteProjectFilesProgram } from '../programs/delete-project-files/delete-project-files.program.ts'
 import { loadRuntimeProgram } from '../programs/load-runtime/load-runtime.program.ts'
+import { previewProjectProgram } from '../programs/preview-project/preview-project.program.ts'
 import { runProjectProgram } from '../programs/run-project/run-project.program.ts'
 import { startRuntimeSessionProgram } from '../programs/start-runtime-session/start-runtime-session.program.ts'
 import { testProjectProgram } from '../programs/test-project/test-project.program.ts'
@@ -53,6 +54,12 @@ export const testProjectAtom = Atom.family((name: string) =>
 export const checkProjectAtom = Atom.family((name: string) =>
   appRuntime.fn((writes: ReadonlyArray<FileWrite>, get) =>
     Effect.flatMap(get.result(runtimeSessionAtom(name), LATEST), (session) => checkProjectProgram(session, writes))
+  )
+)
+
+export const previewProjectAtom = Atom.family((name: string) =>
+  appRuntime.fn((writes: ReadonlyArray<FileWrite>, get) =>
+    Effect.flatMap(get.result(runtimeSessionAtom(name), LATEST), (session) => previewProjectProgram(session, writes))
   )
 )
 

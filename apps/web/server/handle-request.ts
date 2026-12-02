@@ -6,6 +6,7 @@ import { BROTLI_SUFFIX } from '@typika/runtime-go'
 
 import { isEmbedPath } from '../src/modules/embed/core/domain/embed.domain-model.ts'
 import { GITHUB_TOKEN_PATH } from '../src/modules/github/core/domain/github-oauth.domain-model.ts'
+import { PREVIEW_FRAME_PATH } from '../src/modules/runtime/core/domain/preview-frame-protocol.domain-model.ts'
 import type { PublicConfig } from '../src/modules/shared/core/domain/public-config.domain-model.ts'
 import {
   DEFAULT_GITHUB_API_URL,
@@ -19,6 +20,7 @@ import {
   appHeaders,
   inlineScriptHashes,
   RUNTIME_HEADERS,
+  previewContentSecurityPolicy,
   runtimeContentSecurityPolicy,
 } from './security-headers.ts'
 
@@ -140,11 +142,14 @@ export const makeRequestHandler = async ({
     const html = path === undefined ? undefined : await readFile(path, 'utf8').catch(() => undefined)
     return html === undefined ? undefined : pageResponse(html, policyOf(html))
   }
+  const packageOrigin = new URL(config.packageUrlTemplate ?? DEFAULT_PACKAGE_URL_TEMPLATE).origin
   const runtimeHeaders = {
     ...RUNTIME_HEADERS,
-    'Content-Security-Policy': runtimeContentSecurityPolicy({
-      packageOrigin: new URL(config.packageUrlTemplate ?? DEFAULT_PACKAGE_URL_TEMPLATE).origin,
-    }),
+    'Content-Security-Policy': runtimeContentSecurityPolicy({ packageOrigin }),
+  }
+  const previewHeaders = {
+    ...RUNTIME_HEADERS,
+    'Content-Security-Policy': previewContentSecurityPolicy({ packageOrigin }),
   }
 
   const serveRuntime = async (request: Request, pathname: string) => {
@@ -171,7 +176,11 @@ export const makeRequestHandler = async ({
 
   return async (request: Request): Promise<Response> => {
     const { host, pathname } = new URL(request.url)
-    if (host === runtimeHost) return withHeaders(await serveRuntime(request, pathname), runtimeHeaders)
+    if (host === runtimeHost)
+      return withHeaders(
+        await serveRuntime(request, pathname),
+        pathname === PREVIEW_FRAME_PATH ? previewHeaders : runtimeHeaders
+      )
     const response = await serveApp(request, pathname)
     return withHeaders(response, {
       ...appHeaders(pathname),

@@ -1,8 +1,11 @@
 import { describe, expect, it } from 'vitest'
 
-import { collectTypeScriptLibraries } from '../../../../../../vite/typescript-libraries.ts'
+import {
+  collectTypeScriptDomLibraries,
+  collectTypeScriptLibraries,
+} from '../../../../../../vite/typescript-libraries.ts'
 import type { LanguageServiceFiles } from '../../domain/language-service.domain-model.ts'
-import { makeTypeScriptProject } from './typescript-project.ts'
+import { makeTypeScriptProject, wantsDomLibraries } from './typescript-project.ts'
 
 const libraries = collectTypeScriptLibraries()
 
@@ -408,5 +411,41 @@ describe('makeTypeScriptProject with package types', () => {
     const info = project.quickInfo('src/use.ts', USE_ANSWER.indexOf('answer.value'))
 
     expect(info?.signature).toBe('const answer: Wrapped<42>')
+  })
+
+  describe('with the DOM in the lib of its tsconfig', () => {
+    const PAGE = `const out = document.getElementById('out')
+if (out) out.textContent = 'built'
+console.log(out)
+setTimeout(() => console.log('later'), 10)
+`
+    const pageFiles = (lib: ReadonlyArray<string>): LanguageServiceFiles => ({
+      'tsconfig.json': JSON.stringify({ compilerOptions: { target: 'es2022', strict: true, lib } }),
+      'src/page.ts': PAGE,
+    })
+
+    it('knows the DOM once its declarations are added', () => {
+      const project = makeProject(pageFiles(['es2022', 'dom']))
+      expect(project.diagnostics('src/page.ts')).not.toEqual([])
+
+      project.addLibraries(collectTypeScriptDomLibraries())
+
+      expect(project.diagnostics('src/page.ts')).toEqual([])
+    })
+
+    it('does not know the DOM when the tsconfig does not ask for it', () => {
+      const project = makeProject(pageFiles(['es2022']))
+      project.addLibraries(collectTypeScriptDomLibraries())
+
+      expect(project.diagnostics('src/page.ts').map(({ message }) => message)).toContainEqual(
+        expect.stringMatching(/^Cannot find name 'document'/)
+      )
+    })
+
+    it('tells which tsconfig asks for the DOM', () => {
+      expect(wantsDomLibraries(JSON.stringify({ compilerOptions: { lib: ['ES2022', 'DOM'] } }))).toBe(true)
+      expect(wantsDomLibraries(JSON.stringify({ compilerOptions: { lib: ['es2022'] } }))).toBe(false)
+      expect(wantsDomLibraries(undefined)).toBe(false)
+    })
   })
 })

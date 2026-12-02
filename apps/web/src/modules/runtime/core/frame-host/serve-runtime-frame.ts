@@ -167,6 +167,19 @@ export const serveRuntimeFrame = (
             withSession(() => new RuntimeProcessError({ cause: 'No runtime session' }), check),
             (diagnostics) => ({ _tag: 'Checked', id: request.id, diagnostics })
           )
+        case 'Preview':
+          return answer(
+            request.id,
+            withSession(
+              () => new RuntimeProcessError({ cause: 'No runtime session' }),
+              (session) => session.preview
+            ),
+            (page) =>
+              Option.match(page, {
+                onNone: () => ({ _tag: 'Previewed', id: request.id }),
+                onSome: ({ html }) => ({ _tag: 'Previewed', id: request.id, html }),
+              })
+          )
         case 'WriteFile':
           return acknowledge(
             request.id,
