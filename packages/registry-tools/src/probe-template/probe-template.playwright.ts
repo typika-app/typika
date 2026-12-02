@@ -10,6 +10,8 @@ export const STEP_TIMEOUT_MS = 60_000
 
 const EXITED = /^Exited with code (-?\d+)$/
 const PROGRESS = /^(\d+) \/ (\d+) target tests green$/
+const INTERRUPTED = 'Interrupted'
+const TEST_ATTEMPTS = 3
 
 class ProbeError extends Error {}
 
@@ -42,15 +44,31 @@ const runEntry = async (page: Page) => {
   if (code !== '0') throw new ProbeError(`the entry exited with code ${code ?? '?'}`)
 }
 
-const runTests = async (page: Page) => {
-  await page.getByRole('button', { name: 'Tests', exact: true }).click()
-  const status = page
-    .getByRole('region', { name: 'Test results' })
-    .getByRole('status')
+const testStatus = (page: Page) => page.getByRole('region', { name: 'Test results' }).getByRole('status')
+
+const testsButton = (page: Page) => page.getByRole('button', { name: 'Tests', exact: true })
+
+const testResults = async (page: Page) => {
+  const status = testStatus(page)
     .filter({ hasText: /\d+ passed/ })
     .filter({ hasNotText: 'Running tests…' })
   await waitFor(status, 'the test results')
   return (await status.locator('span').allInnerTexts()).map((text) => text.trim())
+}
+
+const runTests = async (page: Page) => {
+  await testsButton(page).click()
+  return testResults(page)
+}
+
+const runTestsToTheEnd = async (page: Page) => {
+  let summary = await runTests(page)
+  for (let attempt = 1; summary.includes(INTERRUPTED) && attempt < TEST_ATTEMPTS; attempt += 1) {
+    await testsButton(page).click()
+    await waitFor(testStatus(page).filter({ hasNotText: INTERRUPTED }), 'a new test run')
+    summary = await testResults(page)
+  }
+  return summary
 }
 
 const expectGreen = (summary: ReadonlyArray<string>) => {
@@ -68,13 +86,16 @@ const replayExercise = async (page: Page, appUrl: string, template: IndexTemplat
     throw new ProbeError(`${exercise}: the target tests pass before the exercise is solved`)
   await panel.getByRole('button', { name: 'Apply the solution' }).click()
   await page.getByRole('alertdialog').getByRole('button', { name: 'Apply the solution' }).click()
-  await page.getByRole('button', { name: 'Tests', exact: true }).click()
+  await waitFor(panel.getByText('Run the tests to see your progress.'), `${exercise}: the applied solution`)
+  await runTestsToTheEnd(page)
   try {
     await waitFor(panel.getByText(/^Exercise solved[.!]$/), `${exercise}: the solved exercise`)
   } catch (error) {
-    throw new ProbeError(
-      `${String(error instanceof Error ? error.message : error)} (${await panel.getByText(PROGRESS).textContent()})`
-    )
+    const progress = await panel
+      .getByText(PROGRESS)
+      .textContent({ timeout: 5_000 })
+      .catch(() => 'no progress shown')
+    throw new ProbeError(`${String(error instanceof Error ? error.message : error)} (${progress})`)
   }
 }
 
@@ -102,7 +123,7 @@ const probe = async (browser: Browser, appUrl: string, template: IndexTemplate):
       return { checks: { boot, tests: CheckResult.SKIP, exercises: CheckResult.SKIP }, notes }
     const slow = Date.now() - startedAt > BOOT_WARNING_MS
     if (slow) notes.push(`boot: over ${BOOT_WARNING_MS / 1000} s`)
-    const tests = await step(notes, 'tests', async () => expectGreen(await runTests(page)))
+    const tests = await step(notes, 'tests', async () => expectGreen(await runTestsToTheEnd(page)))
     const exercises = await step(notes, 'exercises', async () => {
       await template.manifest.exercises.reduce(
         (previous, exercise) => previous.then(() => replayExercise(page, appUrl, template, exercise.name)),
