@@ -395,9 +395,17 @@ Kotlin equivalent: these templates have no variants.
 | 3 | `effect-parse-dont-validate-ts` | `fundamental/parse-dont-validate` | intermediate | `effect-parse-dont-validate-base-ts` | b |
 | 4 | `effect-retry-ts` | `fundamental/retry` | intermediate | `effect-retry-base-ts` | b |
 | 5 | `effect-hexagonal-ts` | `architecture/hexagonal` | advanced | `naive-crud-ts` | c |
+| 6 | `effect-derived-state-ts` | `fundamental/derived-state` | intermediate | `effect-derived-state-base-ts` | 4b |
+| 7 | `effect-async-state-ts` | `fundamental/async-state` | intermediate | `effect-async-state-base-ts` | 4c |
 
-The topics `fundamental/typed-errors`, `fundamental/parse-dont-validate` and `fundamental/retry` enter the vocabulary
-with their wave.
+The topics `fundamental/typed-errors`, `fundamental/parse-dont-validate`, `fundamental/retry`,
+`fundamental/derived-state` and `fundamental/async-state` enter the vocabulary with their wave. The waves are those of
+slice 3 of M9, and of slice 4 for the frontend ones (`4b`, `4c`).
+
+Templates 6 and 7 are frontend (`useCase = ["frontend"]`): a page of the shop in `index.html`, shown in the preview,
+whose state lives in atoms of `effect/reactivity` and whose DOM is written by a plain `render` function, without React
+([0038](../decisions/0038-effect-frontend-library.md)). Their tests drive the atoms through an `AtomRegistry`, with no
+DOM.
 
 ### 9.1 Typed errors — `fundamental/typed-errors`
 
@@ -461,3 +469,30 @@ with their wave.
 - **Exercises**: `refactor` `add-csv-import` (from base), as in `hexagonal-ts`.
 - **Links**: `hexagonal-ts`, `effect-dependency-inversion-ts`. The `trade-offs` step says that `HttpApi` is marked
   unstable in `effect@4.1.7`.
+
+### 9.6 Derived state — `fundamental/derived-state`
+
+- **Problem**: the cart page shows the lines, the item count, the total and a free-shipping banner. The base keeps them
+  in fields of a `Cart` object and recomputes them in every method that changes the lines, then calls its listeners. A
+  method that forgets one leaves a stale total on screen, and the tests only see it if they check that field.
+- **Template**: one `Atom.make` for the lines; the count, the total and the banner are atoms derived from it with
+  `Atom.map`; an `AtomRegistry` recomputes them on each change and notifies the page, which re-renders.
+- **Tour**: `overview` · `stored-totals` · `source-atom` · `derived-atoms` · `registry` · `trade-offs`.
+- **Exercises**: `refactor` `apply-promo-code` (from base): a promo code takes 10% off the total, and the banner
+  follows the discounted total. In the base, every method that changes the cart must apply it; here, one atom for the
+  code and the total reads it.
+- **Links**: Observer (the base is an observer written by hand), `effect-async-state-ts`.
+
+### 9.7 Async state — `fundamental/async-state`
+
+- **Problem**: the order status page loads the order from the shop's API and refreshes it. The base keeps `loading`,
+  `error` and `order` fields next to each other: a refresh that fails leaves the old order beside the new error, and a
+  slow answer can overwrite a newer one.
+- **Template**: the order is an atom built from an `Effect` that calls the gateway; the page reads an `AsyncResult`
+  (`Initial`, `Success`, `Failure`, with `waiting` during a refresh), and the gateway's errors are typed. `refresh`
+  reloads it, and only the latest run writes the value.
+- **Tour**: `overview` · `loading-flags` · `effect-atom` · `async-result` · `refresh` · `trade-offs`.
+- **Exercises**: `refactor` `keep-order-while-refreshing` (from base): during a refresh, the page keeps showing the
+  last order with a "refreshing" mark instead of a spinner. In the base, a new flag and its resets in three places;
+  here, the page reads `waiting` on the previous `Success`.
+- **Links**: `effect-typed-errors-ts` (the gateway's errors), `effect-retry-ts`, `effect-derived-state-ts`.

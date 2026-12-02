@@ -1,0 +1,17 @@
+{
+  "name": "effect-parse-dont-validate-ts",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "node src/main.ts",
+    "test": "vitest run --dir tests",
+    "typecheck": "tsc"
+  },
+  "dependencies": {
+    "effect": "4.1.7"
+  },
+  "devDependencies": {
+    "typescript": "7.0.2",
+    "vitest": "5.0.3"
+  }
+}
