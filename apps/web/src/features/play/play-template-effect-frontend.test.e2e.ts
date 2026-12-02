@@ -7,21 +7,8 @@ import { editor } from '../../e2e/fixtures/strategy-ts.fixture.ts'
 
 const PREVIEW_TIMEOUT = 60_000
 
-const SOLUTION_DIR = join(
-  import.meta.dirname,
-  '..',
-  '..',
-  '..',
-  '..',
-  '..',
-  'templates',
-  'effect-derived-state',
-  'ts',
-  'exercises',
-  'apply-promo-code',
-  'solution',
-  'src'
-)
+const TEMPLATE_DIR = join(import.meta.dirname, '..', '..', '..', '..', '..', 'templates', 'effect-derived-state', 'ts')
+const SOLUTION_DIR = join(TEMPLATE_DIR, 'exercises', 'apply-promo-code', 'solution')
 
 const tree = (page: Page) => page.getByRole('tree', { name: 'Fichiers' })
 const exercisePanel = (page: Page) => page.getByRole('region', { name: 'Exercice' })
@@ -40,6 +27,16 @@ const replaceFile = async (page: Page, path: string, content: string) => {
   await tree(page).locator(`[data-path="${path}"]`).click()
   await editor(page).click()
   await page.keyboard.press('ControlOrMeta+A')
+  await page.keyboard.insertText(content)
+}
+
+const createFile = async (page: Page, sibling: string, name: string, content: string) => {
+  await tree(page).locator(`[data-path="${sibling}"]`).click()
+  await page.getByRole('button', { name: 'Nouveau fichier' }).click()
+  await page.keyboard.type(name)
+  await page.keyboard.press('Enter')
+  await expect(tree(page).getByRole('treeitem', { name })).toBeVisible()
+  await editor(page).click()
   await page.keyboard.insertText(content)
 }
 
@@ -68,22 +65,17 @@ test.describe('an Effect frontend template', () => {
     await runTests(page)
   })
 
-  test('solves the promo code exercise with a derived atom', async ({ page }) => {
+  test('solves the promo code exercise by moving the cart onto atoms', async ({ page }) => {
     const solution = (path: string) => readFile(join(SOLUTION_DIR, path), 'utf8')
     await page.goto('/play/effect-derived-state-ts?exercise=apply-promo-code')
     await expect(tree(page)).toBeVisible()
     await runTests(page)
     await expect(exercisePanel(page).getByText('0 / 4 tests cibles verts')).toBeVisible()
 
-    await tree(page).locator('[data-path="src/cart/cart-atoms.ts"]').click()
-    await page.getByRole('button', { name: 'Nouveau fichier' }).click()
-    await page.keyboard.type('promo-codes.ts')
-    await page.keyboard.press('Enter')
-    await expect(tree(page).getByRole('treeitem', { name: 'promo-codes.ts' })).toBeVisible()
-    await editor(page).click()
-    await page.keyboard.insertText(await solution('cart/promo-codes.ts'))
-    await replaceFile(page, 'src/cart/cart-atoms.ts', await solution('cart/cart-atoms.ts'))
-    await replaceFile(page, 'src/open-cart.ts', await solution('open-cart.ts'))
+    await replaceFile(page, 'package.json', await readFile(join(TEMPLATE_DIR, 'package.json'), 'utf8'))
+    await createFile(page, 'src/cart/cart.ts', 'cart-atoms.ts', await solution('src/cart/cart-atoms.ts'))
+    await createFile(page, 'src/cart/cart.ts', 'promo-codes.ts', await solution('src/cart/promo-codes.ts'))
+    await replaceFile(page, 'src/open-cart.ts', await solution('src/open-cart.ts'))
     await runTests(page)
 
     await expect(exercisePanel(page).getByText('4 / 4 tests cibles verts')).toBeVisible()
