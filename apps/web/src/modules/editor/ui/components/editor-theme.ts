@@ -34,6 +34,7 @@ export const editorTheme = [
     '&.cm-focused .cm-selectionBackground, .cm-selectionBackground': { backgroundColor: color('selection') },
     '.cm-matchingBracket': { backgroundColor: color('selection'), outline: 'none' },
     '.cm-tooltip': {
+      zIndex: 45,
       backgroundColor: color('surface'),
       color: color('text'),
       border: `1px solid ${color('border')}`,
