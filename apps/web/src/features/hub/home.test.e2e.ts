@@ -12,9 +12,15 @@ test.describe('home', () => {
     await expect(strategy).toContainText('Go')
     await expect(strategy).toContainText('Kotlin')
     await expect(patterns.getByRole('link', { name: /^Observer/ })).toHaveAttribute('href', '/templates/observer-ts')
-    await expect(
-      page.getByRole('region', { name: 'Architecture' }).getByRole('link', { name: /^Hexagonal architecture/ })
-    ).toHaveAttribute('href', '/templates/hexagonal-ts')
+    const architecture = page.getByRole('region', { name: 'Architecture' })
+    await expect(architecture.getByRole('link', { name: /^Hexagonal architecture(?! avec Effect)/ })).toHaveAttribute(
+      'href',
+      '/templates/hexagonal-ts'
+    )
+    await expect(architecture.getByRole('link', { name: /^Hexagonal architecture avec Effect/ })).toHaveAttribute(
+      'href',
+      '/templates/effect-hexagonal-ts'
+    )
     await expect(page.getByRole('region', { name: 'Principes SOLID' }).getByRole('listitem')).toHaveCount(6)
     const fundamentals = page.getByRole('region', { name: 'Fondamentaux' })
     await expect(fundamentals.getByRole('listitem')).toHaveCount(4)
