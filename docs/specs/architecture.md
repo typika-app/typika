@@ -312,7 +312,8 @@ Required cross-cutting tests:
   service). Four `e2e-shard` jobs split the dev
   E2E with `--shard`, and an `e2e-production` job runs the production E2E, then `docker build` and the production E2E
   without the test registry against the image. The required `e2e` check passes when all of them pass. The
-  `.github/actions/setup` action installs the common tooling.
+  `.github/actions/setup` action installs the common tooling, and `.github/actions/playwright` installs the browsers
+  with their system packages, both kept in the Actions cache.
 - **Dependencies**: lockfile required, Renovate (`renovate.json`) and seven days before adopting a new
   version ([security §5](./security.md)).
 - **Publishing**: `cli` and `test-runner` published on npm with provenance; package names under the

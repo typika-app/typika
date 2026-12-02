@@ -1,0 +1,28 @@
+name: playwright
+description: >-
+  Installs Chromium and WebKit for Playwright with their system packages, keeping the browsers and the downloaded .deb
+  files in the Actions cache: the Ubuntu mirror sometimes takes over ten minutes to serve the WebKit dependencies.
+
+runs:
+  using: composite
+  steps:
+    - id: version
+      shell: bash
+      run: echo "version=$(pnpm --filter @typika/web exec playwright --version | awk '{print $2}')" >> "$GITHUB_OUTPUT"
+    - uses: actions/cache@v4
+      with:
+        path: |
+          ~/.cache/ms-playwright
+          ~/apt-archives
+        key: playwright-${{ steps.version.outputs.version }}-${{ runner.os }}-${{ env.ImageOS }}-${{ env.ImageVersion }}
+        restore-keys: playwright-${{ steps.version.outputs.version }}-${{ runner.os }}-${{ env.ImageOS }}-
+    - shell: bash
+      run: |
+        mkdir -p "$HOME/apt-archives/partial"
+        printf 'Dir::Cache::Archives "%s";\nAPT::Keep-Downloaded-Packages "true";\n' "$HOME/apt-archives" |
+          sudo tee /etc/apt/apt.conf.d/99typika-archives > /dev/null
+        for attempt in 1 2; do
+          timeout 600 pnpm --filter @typika/web exec playwright install --with-deps chromium webkit && break
+          [ "$attempt" = 2 ] && exit 1
+        done
+        sudo chown -R "$(id -u):$(id -g)" "$HOME/apt-archives"
